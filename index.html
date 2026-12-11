@@ -35,7 +35,8 @@ a{color:inherit;text-decoration:none}
 /* ---------- 首屏：底稿 + 纸面（canvas 擦亮） ---------- */
 .hero{position:relative;min-height:100svh;overflow:hidden}
 .under,.paper{position:absolute;inset:0}
-.paper{display:block;width:100%;height:100%}
+.paper{display:block;width:100%;height:100%;background:var(--bg)}
+.paper.ready{background:transparent}
 .under{background-color:var(--under);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:56px 56px}
 .under svg{position:absolute;top:0;height:100%;left:var(--inl);width:calc(100% - 2 * var(--inl));overflow:visible}
 .under text{font-family:var(--mono);font-size:15px;fill:var(--accent);letter-spacing:.06em}
@@ -405,20 +406,20 @@ addEventListener('hashchange',route);route();
 /* ---------- 首屏：纸面擦亮（像水一样流动，光标静止时也继续流） ---------- */
 var h=$('hero'),cv=$('paper'),cx=cv.getContext('2d'),W=0,H=0,BG='#f7f7f5';
 var E=0;
-var DPR=1,lt=null;
-function size(){var d=Math.min(window.devicePixelRatio||1,2);DPR=d;W=h.offsetWidth;H=h.offsetHeight;cv.width=Math.round((W+2*E)*d);cv.height=Math.round((H+2*E)*d);cx.setTransform(d,0,0,d,E*d,E*d)}
+var DPR=1,lt=null,contextLost=false;
+function size(){var d=Math.min(window.devicePixelRatio||1,1.5);DPR=d;W=h.offsetWidth;H=h.offsetHeight;cv.width=Math.round((W+2*E)*d);cv.height=Math.round((H+2*E)*d);cx.setTransform(d,0,0,d,E*d,E*d)}
 var hov=false,T=[0,0],t0=null,s=rm?1:9,P=null,heroOn=true,
 F=[.16,.11,.07],   /* 跟随速度：越小越拖后 → 形成拖尾 */
 R=[150,124,100];        /* 每个水团的半径 */
 addEventListener('pointermove',function(e){var r=h.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;hov=x>=0&&y>=0&&x<=r.width&&y<=r.height;if(hov)T=[x,y]});
 document.documentElement.addEventListener('pointerleave',function(){hov=false});
 new IntersectionObserver(function(es){heroOn=es[0].isIntersecting}).observe(h);
-cv.addEventListener('contextrestored',function(){W=0});cv.addEventListener('contextlost',function(e){e.preventDefault()});
+cv.addEventListener('contextrestored',function(){contextLost=false;W=0});cv.addEventListener('contextlost',function(e){e.preventDefault();contextLost=true;cv.classList.remove('ready')});
 function blob(x,y,r,t,k){
   var g=cx.createRadialGradient(x,y,0,x,y,r*1.2);
   g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.55,'rgba(0,0,0,1)');g.addColorStop(1,'rgba(0,0,0,0)');
   cx.fillStyle=g;cx.beginPath();
-  for(var a=0;a<=120;a++){var th=a/120*6.2832,
+  for(var a=0;a<=72;a++){var th=a/72*6.2832,
     rr=r*(1+.15*Math.sin(3*th+t*.0012+k)+.08*Math.sin(5*th-t*.0019+k*1.7)+.05*Math.sin(9*th+t*.0031+k*.6)+.025*Math.sin(17*th-t*.0042+k*2.3));
     var px=x+Math.cos(th)*rr,py=y+Math.sin(th)*rr;if(a)cx.lineTo(px,py);else cx.moveTo(px,py)}
   cx.closePath();cx.fill()}
@@ -431,8 +432,9 @@ function idleT(t){if(!wt0)wt0=t;var Q=wpts(),n=Q.length,D=4600,k=Math.floor((t-w
   return [A[0]+(B[0]-A[0])*e+Math.sin(t/1700)*18,A[1]+(B[1]-A[1])*e+Math.cos(t/2100)*14]}
 function frame(t){
   if(!rm)requestAnimationFrame(frame);
-  if(!heroOn||!h.offsetWidth)return;
-  if(h.offsetWidth!==W||h.offsetHeight!==H||Math.min(window.devicePixelRatio||1,2)!==DPR||cv.width!==Math.round((W+2*E)*DPR))size();
+  if(!heroOn||contextLost||!h.offsetWidth)return;
+  if(lt!==null&&t-lt<33.3)return;
+  if(h.offsetWidth!==W||h.offsetHeight!==H||Math.min(window.devicePixelRatio||1,1.5)!==DPR||cv.width!==Math.round((W+2*E)*DPR))size();
   cx.setTransform(DPR,0,0,DPR,E*DPR,E*DPR);  /* 每帧重设：画布状态被浏览器重置时不会缩到左上角 */
   var dt=lt===null?16.7:Math.min(t-lt,100);lt=t;var k=dt/16.7;  /* 按时间而非帧数推进，60Hz / 120Hz 节奏一致 */
   if(t0===null)t0=t;
@@ -445,6 +447,7 @@ function frame(t){
     var fk=1-Math.pow(1-F[i],k);P[i][0]+=(T[0]-P[i][0])*fk;P[i][1]+=(T[1]-P[i][1])*fk;
     var ox=Math.sin(t*.0009+i*1.9)*R[i]*.2,oy=Math.cos(t*.0011+i*2.3)*R[i]*.2;  /* 静止时的自流动 */
     blob(P[i][0]+ox,P[i][1]+oy,R[i]*s,t,i*1.3)}
+  cv.classList.add('ready');
 }
 requestAnimationFrame(frame);
 
