@@ -151,7 +151,6 @@ footer{padding:0 var(--pad);max-width:78rem;margin:0 auto}
 
 .end{font-size:clamp(1.4rem,2.8vw,2.1rem);font-weight:600;line-height:1.6;margin:0 0 2.6rem;letter-spacing:.03em;max-width:40rem}
 .links{display:flex;flex-wrap:wrap;gap:.6rem 2rem}
-.rights{margin:2.8rem 0 0;color:var(--muted);font-size:.78rem;line-height:1.8}
 .links a:hover,.wx:hover{color:var(--accent)}
 .wx{position:relative;cursor:pointer}
 .qr{position:absolute;bottom:calc(100% + .8rem);left:50%;transform:translateX(-50%) translateY(4px);background:var(--card);border:1px solid var(--line);padding:.6rem;box-shadow:0 18px 36px -20px rgba(26,26,24,.45);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:10}
@@ -249,6 +248,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-off
       <text class="n s" x="1232" y="438">评测集 ≠ 演示集</text>
     </svg>
   </div>
+  <canvas class="paper" id="paper" aria-hidden="true"></canvas>
   <div class="copy">
     <div><span class="mono role">AI Builder · 产品<i>　/　</i>在混沌中建立秩序 · Clarity out of complexity</span>
     <h1>好的业务判断，<br>不取决于谁在判断。</h1>
@@ -380,7 +380,6 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-off
     <span class="wx" id="wx" tabindex="0">微信 · 扫码<span class="qr"><img src="wechat.png" alt="微信二维码" loading="lazy" decoding="async" onerror="document.getElementById('wx').classList.add('hide')"></span></span>
     <span>GitHub · <a href="https://github.com/Linqy-Leo" target="_blank" rel="noopener">Linqy-Leo</a></span>
   </div>
-  <p class="rights mono">版权所有 © 2026 林秋岳。保留所有权利。未经许可，不得复制、修改、传播或用于商业用途。</p>
 </div></footer>
 
 <script>
@@ -404,6 +403,77 @@ function route(){var k=location.hash.slice(1),d=D[k];if(d&&d.url){location.repla
 function navS(){$('nav').classList.toggle('solid',scrollY>40)}
 addEventListener('scroll',navS,{passive:true});
 addEventListener('hashchange',route);route();
+
+/* ---------- 首屏：纸面擦亮（上下文丢失时自动重建画布） ---------- */
+var h=$('hero'),cv=$('paper'),cx=cv.getContext('2d'),W=0,H=0,BG='#f7f7f5';
+var E=0,DPR=1,lt=null,lost=false,lastPaint=0,rebuilds=0,dead=false;
+var hov=false,T=[0,0],t0=null,s=rm?1:9,P=null,heroOn=true,
+F=[.16,.11,.07],   /* 跟随速度：越小越拖后 → 形成拖尾 */
+R=[150,124,100];   /* 每个水团的半径 */
+addEventListener('pointermove',function(e){var r=h.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;hov=x>=0&&y>=0&&x<=r.width&&y<=r.height;if(hov)T=[x,y]});
+document.documentElement.addEventListener('pointerleave',function(){hov=false});
+new IntersectionObserver(function(es){heroOn=es[0].isIntersecting}).observe(h);
+function bind(){cv.addEventListener('contextlost',function(e){e.preventDefault();lost=true;cv.classList.remove('ready');setTimeout(heal,300)});cv.addEventListener('contextrestored',function(){lost=false;W=0;lt=null;heal()})}
+bind();
+function dcap(){return Math.min(window.devicePixelRatio||1,rebuilds>=2?1.5:2)}
+function size(){var d=dcap();DPR=d;W=h.offsetWidth;H=h.offsetHeight;cv.width=Math.round((W+2*E)*d);cv.height=Math.round((H+2*E)*d);cx.setTransform(d,0,0,d,E*d,E*d)}
+function blob(x,y,r,t,k){
+  var g=cx.createRadialGradient(x,y,0,x,y,r*1.2);
+  g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.55,'rgba(0,0,0,1)');g.addColorStop(1,'rgba(0,0,0,0)');
+  cx.fillStyle=g;cx.beginPath();
+  for(var a=0;a<=120;a++){var th=a/120*6.2832,
+    rr=r*(1+.15*Math.sin(3*th+t*.0012+k)+.08*Math.sin(5*th-t*.0019+k*1.7)+.05*Math.sin(9*th+t*.0031+k*.6)+.025*Math.sin(17*th-t*.0042+k*2.3));
+    var px=x+Math.cos(th)*rr,py=y+Math.sin(th)*rr;if(a)cx.lineTo(px,py);else cx.moveTo(px,py)}
+  cx.closePath();cx.fill()}
+/* 闲置游走：骨架「判断」→ 交给人？ → 能写成规则吗 → 定目标 → 目标只能人定 → 锁枚举 → 能回滚吗（底稿坐标 1200×700） */
+var skv=document.querySelector('.under svg'),WP=[[600,92],[705,240],[505,190],[95,112],[70,590],[390,595],[690,610]],wt0=0,WC=null;
+function wpts(){if(WC&&WC[0]===W&&WC[1]===H)return WC[2];var b=skv.getBoundingClientRect(),hr=h.getBoundingClientRect(),sc=Math.min(b.width/1200,b.height/700),
+  ox=b.left-hr.left+(b.width-1200*sc)/2,oy=b.top-hr.top+(b.height-700*sc)/2;
+  WC=[W,H,WP.map(function(p){return [ox+p[0]*sc,oy+p[1]*sc]})];return WC[2]}
+function idleT(t){if(!wt0)wt0=t;var Q=wpts(),n=Q.length,D=4600,k=Math.floor((t-wt0)/D)%n,f=(t-wt0)%D/D,e=f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2,A=Q[k],B=Q[(k+1)%n];
+  return [A[0]+(B[0]-A[0])*e+Math.sin(t/1700)*18,A[1]+(B[1]-A[1])*e+Math.cos(t/2100)*14]}
+function paint(t){
+  if(dead||lost||!heroOn||!h.offsetWidth||!cx)return;
+  try{
+  if(h.offsetWidth!==W||h.offsetHeight!==H||dcap()!==DPR||cv.width!==Math.round((W+2*E)*DPR))size();
+  cx.setTransform(DPR,0,0,DPR,E*DPR,E*DPR);  /* 每帧重设：画布状态被浏览器重置时不会缩到左上角 */
+  var dt=lt===null?16.7:Math.min(t-lt,100);lt=t;var k=dt/16.7;  /* 按时间而非帧数推进，60Hz / 120Hz 节奏一致 */
+  if(t0===null)t0=t;
+  if(!hov)T=idleT(t);
+  if(!P){P=[];for(var i=0;i<3;i++)P.push(T.slice())}
+  if(!rm&&t-t0>1500)s+=(1-s)*(1-Math.pow(1-.045,k));
+  cx.globalCompositeOperation='source-over';cx.clearRect(-E,-E,W+2*E,H+2*E);cx.fillStyle=BG;cx.fillRect(-E,-E,W+2*E,H+2*E);
+  cx.globalCompositeOperation='destination-out';
+  for(var i=0;i<3;i++){
+    var fk=1-Math.pow(1-F[i],k);P[i][0]+=(T[0]-P[i][0])*fk;P[i][1]+=(T[1]-P[i][1])*fk;
+    var ox=Math.sin(t*.0009+i*1.9)*R[i]*.2,oy=Math.cos(t*.0011+i*2.3)*R[i]*.2;  /* 静止时的自流动 */
+    blob(P[i][0]+ox,P[i][1]+oy,R[i]*s,t,i*1.3)}
+  lastPaint=performance.now();
+  if(!cv.classList.contains('ready'))cv.classList.add('ready');
+  }catch(err){console.error('hero canvas draw failed',err);heal()}
+}
+function frame(t){if(!rm)requestAnimationFrame(frame);paint(t)}
+/* 首帧同步画一次，之后照常循环 */
+paint(performance.now());
+requestAnimationFrame(frame);
+
+/* 自愈：上下文丢失、或画布超过 1.5 秒没有新画面时，换一个新的 canvas 重来；
+   最多重试 3 次，每次重试降低像素倍率；仍失败就停在纸面底色上（不穿帮、不再耗显卡） */
+function heal(){
+  if(dead||!heroOn||document.hidden)return;
+  if(!lost&&performance.now()-lastPaint<1200)return;
+  if(rebuilds>=3){dead=true;return}
+  rebuilds++;
+  var n=cv.cloneNode(false);n.classList.remove('ready');n.removeAttribute('width');n.removeAttribute('height');
+  cv.parentNode.replaceChild(n,cv);cv=n;
+  cx=cv.getContext('2d');
+  if(!cx){dead=true;return}
+  bind();lost=false;W=0;lt=null;P=null;
+  paint(performance.now());
+}
+addEventListener('visibilitychange',function(){if(!document.hidden){lt=null;heal();paint(performance.now())}});
+addEventListener('resize',function(){lt=null;paint(performance.now())});
+setInterval(function(){if(document.hidden||dead||!heroOn)return;if(performance.now()-lastPaint>1500)heal()},1500);
 
 /* ---------- 便签吊件：常态轻摆 + 开场与悬停时被"推"一下 ---------- */
 var sw=$('swing'),kA=0,kT=0;
