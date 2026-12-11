@@ -1,0 +1,79 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>事件跟踪看板</title>
+<style>
+body{margin:0}
+.app{width:1440px;height:900px;display:flex;background:#F3F4F6;color:#1B2430;font-family:Inter,"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;font-size:13px;line-height:1.5;overflow:hidden}
+.sb{width:216px;background:#fff;border-right:1px solid #E1E4E8;padding:20px 12px;box-sizing:border-box;display:flex;flex-direction:column;gap:4px}
+.logo{display:flex;align-items:center;gap:10px;padding:0 8px 18px;font-weight:700;font-size:15px}
+.logo i{width:24px;height:24px;border-radius:6px;background:#2F4FCF;display:block}
+.nv{display:flex;justify-content:space-between;padding:8px 10px;border-radius:6px;color:#4A5565}
+.nv.on{background:#E8EDFB;color:#2340B0;font-weight:500}
+.nv b{font-weight:500;font-size:12px;color:#5B6676}
+.mn{flex:1;min-width:0;padding:22px 28px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px}
+.hd{display:flex;align-items:center;justify-content:space-between}
+.hd h1{margin:0;font-size:20px;font-weight:700}
+.chip{display:inline-block;border:1px solid #D3D8DF;background:#fff;border-radius:999px;padding:2px 12px;font-size:12px;color:#4A5565;font-family:inherit}
+.chip.on{background:#1B2430;color:#fff;border-color:#1B2430}
+.chip.mk{border-color:#B7791F;color:#8A5A12;background:#FFF7E6}
+.fl{display:flex;gap:8px;align-items:center}
+.cols{flex:1;display:flex;gap:16px;min-height:0}
+.col{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
+.ch{display:flex;justify-content:space-between;align-items:center;font-weight:600;padding:0 2px}
+.ch span{font-weight:400;color:#5B6676;font-size:12px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px}
+.cd{background:#fff;border:1px solid #E1E4E8;border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.cd.sel{border-color:#2F4FCF;box-shadow:0 0 0 2px #D5DEF7}
+.cd.mu{background:#F8F9FA;color:#5B6676}
+.cd .t{font-weight:500;font-size:13.5px}
+.cd .m{font-size:12px;color:#5B6676;display:flex;justify-content:space-between;gap:8px}
+.tg{align-self:flex-start;font-size:11.5px;border-radius:4px;padding:0 8px;font-weight:500}
+.tg.a{background:#FFF1D6;color:#7A4E0C}.tg.g{background:#DDF3EA;color:#14634F}.tg.x{background:#E7E9ED;color:#4A5565}
+.hold{background:#FDF3F0;border:1px solid #EBC3B9;border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}.hh{font-weight:600}.hh span{font-weight:400;color:#7A4A3F;font-size:12px;margin-left:10px}.hr{display:flex;gap:12px}.hr .cd{flex:1;border-color:#E3B3A7}.tg.r{background:#F9DCD5;color:#8A2E1D}
+.sk{display:inline-block;font-style:normal;font-size:11px;border:1px solid #CBD1D9;border-radius:4px;padding:0 6px;margin-left:6px;color:#4A5565;font-weight:400;background:#fff}.sk.m{border-color:#2F4FCF;color:#2340B0;background:#EEF2FD}.sm{font-size:11.5px;color:#5B6676}
+.ask{font-family:inherit;font-size:12px;border:1px solid #2F4FCF;color:#2340B0;background:#EEF2FD;border-radius:999px;padding:2px 14px;min-height:28px}.lk{border:0;background:none;color:#2340B0;font-size:11.5px;padding:0;margin-left:8px;text-decoration:underline;font-family:inherit}
+.dt{width:400px;background:#fff;border-left:1px solid #E1E4E8;padding:22px 24px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px}
+.dt h2{margin:0;font-size:16px;font-weight:700}
+.tl{margin:0;padding:0 0 0 14px;list-style:none;border-left:1px solid #CBD1D9;display:flex;flex-direction:column;gap:12px}
+.tl li{position:relative;padding-left:14px}
+.tl li:before{content:"";position:absolute;left:-19px;top:6px;width:9px;height:9px;border-radius:50%;background:#2F4FCF}
+.tl b{font-weight:600}.tl small{display:block;color:#5B6676;font-size:12px}
+.cc{border:1px solid #D3D8DF;border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:8px;background:#FAFBFC}
+.ev{border-top:1px solid #E1E4E8;padding-top:6px;font-size:12.5px;color:#3A4453}
+.ev small{display:block;color:#5B6676;font-size:11.5px}
+.bt{display:flex;gap:8px;margin-top:4px}
+.bt button{font-family:inherit;font-size:13px;padding:6px 16px;border-radius:6px;border:1px solid #C5CBD3;background:#fff;color:#1B2430;min-height:32px}
+.bt button.p{background:#2F4FCF;border-color:#2F4FCF;color:#fff}
+</style>
+</head><body><div class="app">
+<div class="sb"><div class="logo"><i></i>事件策略台</div>
+<div class="nv on">事件看板<b>11</b></div><div class="nv">观察窗口</div><div class="nv">结论复核<b>2</b></div><div class="nv">事件记录</div><div class="nv">规则配置</div></div>
+<div class="mn">
+<div class="hd"><h1>事件看板</h1><div class="fl"><span class="chip mk">示意数据</span><span class="chip">环境基线：偏强</span><button class="ask">问系统</button></div></div>
+<div class="fl"><button class="chip on">全部事件</button><button class="chip">政策</button><button class="chip">公告</button><button class="chip">产业</button><button class="chip">报告</button></div>
+<div class="hold"><div class="hh"><i class="dot" style="background: rgb(180, 67, 47)"></i>待人工判定<span>2 · 系统未下结论，等你确认</span></div><div class="hr"><div class="cd"><div class="t">产业政策征求意见稿</div><div class="m"><span>政策 · 官方</span><span>关联 3</span></div><span class="tg r">读数处于系统区间边缘</span></div><div class="cd"><div class="t">龙头公司业绩预告</div><div class="m"><span>公告 · 官方</span><span>关联 2</span></div><span class="tg r">来源冲突</span></div></div></div>
+<div class="cols">
+<div class="col"><div class="ch"><div><i class="dot" style="background:#C98A1B"></i>观察期</div><span>4</span></div>
+<div class="cd"><div class="t">行业补贴细则发布</div><div class="m"><span>政策 · 官方</span><span>关联 4</span></div><span class="tg a">已观察 2 日 · 动态周期</span></div>
+<div class="cd"><div class="t">产业链调研纪要</div><div class="m"><span>报告 · 机构</span><span>关联 3</span></div><span class="tg a">已观察 1 日</span></div>
+<div class="cd"><div class="t">新品发布会预告</div><div class="m"><span>公告 · 官方</span><span>关联 2</span></div><span class="tg a">已观察 1 日</span></div>
+<div class="cd"><div class="t">海外需求数据更新</div><div class="m"><span>产业 · 统计</span><span>关联 3</span></div><span class="tg a">今日入窗</span></div></div>
+<div class="col"><div class="ch"><div><i class="dot" style="background:#1F8A70"></i>兑现</div><span>3</span></div>
+<div class="cd sel"><div class="t">回购方案公告</div><div class="m"><span>公告 · 官方</span><span>关联 2</span></div><span class="tg g">发酵</span></div>
+<div class="cd"><div class="t">行业会议纪要</div><div class="m"><span>报告 · 机构</span><span>关联 3</span></div><span class="tg g">异动</span></div>
+<div class="cd"><div class="t">订单合同披露</div><div class="m"><span>公告 · 官方</span><span>关联 1</span></div><span class="tg g">退潮</span></div></div>
+<div class="col"><div class="ch"><div><i class="dot" style="background:#7A8494"></i>证伪</div><span>2</span></div>
+<div class="cd mu"><div class="t">社媒传闻</div><div class="m"><span>无一手出处 · 仅参考</span></div><span class="tg x">到期无响应</span></div>
+<div class="cd mu"><div class="t">产业评论</div><div class="m"><span>报告 · 媒体</span><span>关联 2</span></div><span class="tg x">到期无响应</span></div></div>
+</div></div>
+<div class="dt"><div><h2>回购方案公告</h2><div class="m" style="color:#5B6676;font-size:12px;margin-top:2px">公告 · 官方 · 权重级 高 · 关联标的 2</div></div>
+<div class="fl"><span class="tg g">兑现 · 发酵</span><span class="tg x">系统结论 · 可修正</span></div>
+<div class="sm">运行轨迹 · 标签表示这一步由谁完成：读取＝外部取数，规则＝确定性判断，模型＝语义理解</div><ul class="tl"><li><b>D0 · 写预期</b><i class="sk m">模型</i><i class="sk">规则</i><small>观察期内关联板块出现业务响应，则判兑现</small></li>
+<li><b>D1 · 跟踪</b><i class="sk">读取</i><i class="sk">规则</i><small>原始读数未进区间，继续观察；分析记录已存档</small></li>
+<li><b>D3 · 跟踪</b><i class="sk">读取</i><i class="sk">规则</i><i class="sk m">模型</i><small>读数进入区间，关联标的异动；与 D0、D1 记录核对，口径一致</small></li>
+<li><b>D5 · 核验</b><i class="sk">规则</i><i class="sk m">模型</i><small>对照 D0 预期，判兑现，阶段为发酵</small></li></ul>
+<div class="cc"><b>策略结论　兑现（发酵）</b>
+<div class="ev">依据 1　关联板块成交高于环境基线<small>来源 · 原始读数 · 记录 R-0412</small><button class="lk">追问</button></div>
+<div class="ev">依据 2　关联标的出现异动<small>来源 · 原始读数 · 记录 R-0418</small><button class="lk">追问</button></div>
+<div class="ev">依据 3　与前两日记录口径一致<small>来源 · 历史核对 · 记录 R-0421</small><button class="lk">追问</button></div>
+<div class="ev" style="color:#5B6676">复核窗口内无人处理则自动生效；每次修正回流为标注</div><div class="bt"><button class="p">确认</button><button>修正</button><button>驳回</button></div></div>
+</div></div>
+</body></html>

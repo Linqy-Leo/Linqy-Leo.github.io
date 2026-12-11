@@ -1,0 +1,74 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>系统无法判定，转人工</title>
+<style>
+body{margin:0}
+.app{width:1440px;height:900px;display:flex;background:#F3F4F6;color:#1B2430;font-family:Inter,"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;font-size:13px;line-height:1.5;overflow:hidden}
+.sb{width:216px;background:#fff;border-right:1px solid #E1E4E8;padding:20px 12px;box-sizing:border-box;display:flex;flex-direction:column;gap:4px}
+.logo{display:flex;align-items:center;gap:10px;padding:0 8px 18px;font-weight:700;font-size:15px}
+.logo i{width:24px;height:24px;border-radius:6px;background:#2F4FCF;display:block}
+.nv{display:flex;justify-content:space-between;padding:8px 10px;border-radius:6px;color:#4A5565}
+.nv.on{background:#E8EDFB;color:#2340B0;font-weight:500}
+.nv b{font-weight:500;font-size:12px;color:#5B6676}
+.mn{flex:1;min-width:0;padding:22px 28px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px}
+.hd{display:flex;align-items:center;justify-content:space-between}
+.hd h1{margin:0;font-size:20px;font-weight:700}
+.chip{display:inline-block;border:1px solid #D3D8DF;background:#fff;border-radius:999px;padding:2px 12px;font-size:12px;color:#4A5565;font-family:inherit}
+.chip.on{background:#1B2430;color:#fff;border-color:#1B2430}
+.chip.mk{border-color:#B7791F;color:#8A5A12;background:#FFF7E6}
+.fl{display:flex;gap:8px;align-items:center}
+.cols{flex:1;display:flex;gap:16px;min-height:0}
+.col{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
+.ch{display:flex;justify-content:space-between;align-items:center;font-weight:600;padding:0 2px}
+.ch span{font-weight:400;color:#5B6676;font-size:12px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px}
+.cd{background:#fff;border:1px solid #E1E4E8;border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.cd.sel{border-color:#2F4FCF;box-shadow:0 0 0 2px #D5DEF7}
+.cd.mu{background:#F8F9FA;color:#5B6676}
+.cd .t{font-weight:500;font-size:13.5px}
+.cd .m{font-size:12px;color:#5B6676;display:flex;justify-content:space-between;gap:8px}
+.tg{align-self:flex-start;font-size:11.5px;border-radius:4px;padding:0 8px;font-weight:500}
+.tg.a{background:#FFF1D6;color:#7A4E0C}.tg.g{background:#DDF3EA;color:#14634F}.tg.x{background:#E7E9ED;color:#4A5565}
+.hold{background:#FDF3F0;border:1px solid #EBC3B9;border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}.hh{font-weight:600}.hh span{font-weight:400;color:#7A4A3F;font-size:12px;margin-left:10px}.hr{display:flex;gap:12px}.hr .cd{flex:1;border-color:#E3B3A7}.tg.r{background:#F9DCD5;color:#8A2E1D}
+.sk{display:inline-block;font-style:normal;font-size:11px;border:1px solid #CBD1D9;border-radius:4px;padding:0 6px;margin-left:6px;color:#4A5565;font-weight:400;background:#fff}.sk.m{border-color:#2F4FCF;color:#2340B0;background:#EEF2FD}.tg.b{background:#E8EDFB;color:#2340B0}
+.dr{border:1px dashed #9AA5B5;border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;background:#fff}
+.ask{font-family:inherit;font-size:12px;border:1px solid #2F4FCF;color:#2340B0;background:#EEF2FD;border-radius:999px;padding:2px 14px;min-height:28px}
+.dt{width:400px;background:#fff;border-left:1px solid #E1E4E8;padding:22px 24px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px}
+.dt h2{margin:0;font-size:16px;font-weight:700}
+.tl{margin:0;padding:0 0 0 14px;list-style:none;border-left:1px solid #CBD1D9;display:flex;flex-direction:column;gap:12px}
+.tl li{position:relative;padding-left:14px}
+.tl li:before{content:"";position:absolute;left:-19px;top:6px;width:9px;height:9px;border-radius:50%;background:#2F4FCF}
+.tl b{font-weight:600}.tl small{display:block;color:#5B6676;font-size:12px}
+.cc{border:1px solid #D3D8DF;border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:8px;background:#FAFBFC}
+.ev{border-top:1px solid #E1E4E8;padding-top:6px;font-size:12.5px;color:#3A4453}
+.ev small{display:block;color:#5B6676;font-size:11.5px}
+.bt{display:flex;gap:8px;margin-top:4px}
+.bt button{font-family:inherit;font-size:13px;padding:6px 16px;border-radius:6px;border:1px solid #C5CBD3;background:#fff;color:#1B2430;min-height:32px}
+.bt button.p{background:#2F4FCF;border-color:#2F4FCF;color:#fff}
+.rs{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}.rs li{background:#FDF3F0;border:1px solid #EBC3B9;border-radius:6px;padding:8px 12px;color:#5E2A20}
+.sec{background:#fff;border:1px solid #E1E4E8;border-radius:8px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}.sec h3{margin:0;font-size:14px;font-weight:600}
+.two{display:flex;gap:16px}.two>div{flex:1;border:1px solid #E1E4E8;border-radius:6px;padding:10px 12px;background:#FAFBFC}.two b{font-weight:600;font-size:12.5px;display:block;margin-bottom:4px}.two p{margin:2px 0;font-size:12.5px;color:#3A4453}
+.ag{border:1px solid #D3D8DF;border-radius:8px;padding:14px;background:#FAFBFC;display:flex;flex-direction:column;gap:6px}.ag ul{margin:0;padding:0 0 0 16px;color:#3A4453;font-size:12.5px}
+.q{display:flex;flex-direction:column;gap:8px}.q label{display:flex;gap:8px;align-items:flex-start;border:1px solid #D3D8DF;border-radius:6px;padding:8px 10px;background:#fff;min-height:36px}.q input{margin-top:4px}
+.q textarea{font-family:inherit;font-size:12.5px;border:1px solid #D3D8DF;border-radius:6px;padding:8px 10px;height:60px;resize:none;box-sizing:border-box;width:100%}
+.sm{font-size:11.5px;color:#5B6676}
+</style>
+</head><body><div class="app">
+<div class="sb"><div class="logo"><i></i>事件策略台</div>
+<div class="nv">事件看板<b>11</b></div><div class="nv">观察窗口</div><div class="nv on">结论复核<b>2</b></div><div class="nv">事件记录</div><div class="nv">规则配置</div></div>
+<div class="mn">
+<div class="hd"><div><div class="sm">结论复核 / 事件 010</div><h1>产业政策征求意见稿</h1></div><div class="fl"><span class="chip mk">示意数据</span><span class="tg r">待人工判定</span><button class="ask">问系统</button></div></div>
+<div class="sec"><h3>系统策略暂停：未下结论</h3><ul class="rs"><li>读数落在区间边缘，两项指标方向相反</li><li>关联标的当日读数的口径，与历史记录对不上</li><li>今日环境基线突变，原有阈值可能失准</li></ul></div>
+<div class="sec"><h3>运行轨迹</h3><div class="sm">标签表示这一步由谁完成：读取＝外部取数，规则＝确定性判断，模型＝语义理解</div><ul class="tl"><li><b>D0 · 写预期</b><i class="sk m">模型</i><i class="sk">规则</i><small>观察期内关联板块出现业务响应，则判兑现</small></li><li><b>D1 · 跟踪</b><i class="sk">读取</i><i class="sk">规则</i><small>响应偏弱，继续观察；原始读数与分析记录已存档</small></li><li><b>D2 · 跟踪</b><i class="sk">读取</i><i class="sk">规则</i><i class="sk m">模型</i><small>板块读数转强，关联标的却无异动</small></li><li><b>停止 · 转人工</b><i class="sk">规则</i><small>口径与前两日不一致，按规则停止推演，交人判定</small></li></ul></div>
+<div class="sec"><h3>系统掌握的信息</h3><div class="two"><div><b>已确认</b><p>事件类型、来源与权重级</p><p>三个关联标的与静态关联关系</p><p>D0 至 D2 的原始读数与历史核对记录</p></div><div><b>缺失或冲突</b><p>关联标的异动口径：需业务确认</p><p>板块与标的的方向不一致，缺少解释</p><p>基线突变是否属于一次性扰动</p></div></div></div>
+</div>
+<div class="dt"><div><h2>需要你判断</h2><div class="sm" style="margin-top:2px">系统已完成整理与核对，剩下的部分需要业务判断</div></div>
+<div class="ag"><b>系统已完成</b><ul><li>整理 D0 至 D2 的原始读数</li><li>核对历史记录，标出口径冲突位置</li><li>列出可选结论，等你确认</li></ul></div>
+<div class="q"><b>当前情形更接近哪一种？</b><div class="sm">系统倾向延长观察：口径冲突消除前，不宜判兑现</div>
+<label><input type="radio" name="o">仍在观察，延长观察窗口<span class="tg b" style="margin-left:auto">系统倾向</span></label>
+<label><input type="radio" name="o">判兑现，阶段为异动</label>
+<label><input type="radio" name="o">判证伪，移出观察</label>
+<label><input type="radio" name="o">其他，补充业务口径</label>
+<textarea placeholder="补充业务口径（选填）。例：这类政策的响应通常滞后一到两日" aria-label="补充业务口径"></textarea>
+<div class="bt"><button class="p">提交判断</button><button>稍后处理</button></div>
+</div><div class="dr"><b>口径草案</b><div class="sm">提交判断后由系统生成，经你确认才写入规则配置</div><div style="font-size:12.5px">本类政策的响应通常滞后，建议延长观察窗口，并以次日读数为判定锚点。</div><div class="bt"><button class="p">写入规则配置</button><button>不写入</button></div></div></div>
+</div>
+</body></html>

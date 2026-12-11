@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>事件策略 Agent · 林秋岳</title>
+<meta name="description" content="事件策略 Agent：把交易员判断事件的链路，建模成 AI 可执行的业务状态机。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="事件策略 Agent · 林秋岳">
+<meta property="og:description" content="事件策略 Agent：把交易员判断事件的链路，建模成 AI 可执行的业务状态机。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='6' fill='%239c4a2f'/%3E%3Ctext x='32' y='45' font-size='38' text-anchor='middle' fill='%23f7f7f5' font-family='serif'%3E林%3C/text%3E%3C/svg%3E">
+<style>
+@font-face{font-family:"SiteSerif";src:url("fonts/serif-400.woff") format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:"SiteSerif";src:url("fonts/serif-700.woff") format("woff");font-weight:600 700;font-display:swap}
+:root{--bg:#f7f7f5;--under:#ecebe6;--card:#fcfcfa;--ink:#1a1a18;--muted:#6c6c66;--line:rgba(26,26,24,.13);--accent:#9c4a2f;--pad:clamp(1.2rem,5vw,4rem);--serif:"SiteSerif","Songti SC","STSong","Noto Serif SC",serif;--mono:ui-monospace,"SFMono-Regular",Consolas,Menlo,"SiteSerif",monospace;--hand:"Kaiti SC","STKaiti","KaiTi","楷体","SiteSerif",serif;color-scheme:light}
+*{box-sizing:border-box}html{scroll-padding-top:4.5rem}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--serif);line-height:1.8;-webkit-font-smoothing:antialiased}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.22;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .45 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+a{color:inherit;text-decoration:none}
+.mono{font-family:var(--mono);font-size:.78rem;letter-spacing:.08em;color:var(--muted)}.tag{color:var(--accent)}
+
+/* 顶栏（与主页一致） */
+.nav{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;justify-content:space-between;align-items:center;padding:.9rem calc(max(0px,(100% - 78rem)/2) + var(--pad));background:rgba(247,247,245,.9);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav nav{display:flex;gap:1.8rem}.nav a:hover{color:var(--accent)}.nav .me{color:var(--ink);letter-spacing:.2em}
+.nav nav a{position:relative}.nav nav a.on{color:var(--accent)}.nav nav a.on::after{content:"";position:absolute;left:50%;bottom:-.55rem;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--accent)}
+
+.wrap{max-width:68rem;margin:0 auto;padding:5.8rem var(--pad) 2rem}
+h1{font-weight:600;font-size:clamp(1.8rem,4.2vw,3rem);line-height:1.4;margin:1.2rem 0 .6rem;max-width:52rem}
+.sub{color:var(--muted);margin:0}
+.stamp{display:inline-block;border:1px solid var(--accent);color:var(--accent);font-family:var(--mono);font-size:.7rem;letter-spacing:.1em;padding:.05rem .55rem;transform:rotate(-2deg);margin-left:.7rem;vertical-align:middle}
+
+/* 手写批注与手绘强调 */
+.hn{font-family:var(--hand);color:var(--accent);font-size:1.02rem;line-height:1.55;transform:rotate(-1.2deg)}
+.hn.s{font-size:.92rem}.hn.r{transform:rotate(1.4deg)}
+.hn del{text-decoration-color:var(--accent);opacity:.7}
+.rp{display:inline-block;padding:.05rem .65rem;margin:0 -.15rem;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40' preserveAspectRatio='none'><path d='M8 6C30 -1 78 0 94 10c8 8 -2 26 -30 29C38 42 8 38 3 24 0 14 12 8 40 4' fill='none' stroke='%239c4a2f' stroke-width='1.6' stroke-linecap='round' vector-effect='non-scaling-stroke'/></svg>") center/100% 100% no-repeat}
+.ul{background:linear-gradient(transparent 80%,rgba(156,74,47,.5) 80% 87%,transparent 87%)}
+.tape{position:relative}
+.tape::before{content:"";position:absolute;top:-.8rem;left:2rem;width:4.6rem;height:1.4rem;background:rgba(156,74,47,.2);transform:rotate(-2deg);z-index:1}
+
+/* 每节：正文 | 页边批注 */
+.cs{display:grid;grid-template-columns:minmax(0,1fr) 12.5rem;gap:1rem 3rem;border-top:1px solid var(--line);padding:2.4rem 0 2.6rem}
+.cs>h2{grid-column:1/-1;margin:0 0 .4rem;font-weight:400}
+.cs.w{grid-template-columns:1fr}
+.q{font-weight:600;font-size:clamp(1.15rem,2.4vw,1.55rem);line-height:1.55;margin:0 0 .8rem}
+.body p{color:var(--ink);margin:.4rem 0;max-width:44rem}
+.side{display:flex;flex-direction:column;gap:1.8rem;padding-top:.4rem}
+.cs{position:relative}
+.side.pin{display:block;position:relative;padding:0}
+.side.pin .hn{position:absolute;left:0;width:100%}
+.side.pin .hn::before{content:"";position:absolute;left:-2.2rem;top:.75em;width:1.5rem;border-top:1px dashed rgba(156,74,47,.45)}
+
+/* 对比表 / 评测表 */
+.mg{border-collapse:collapse;width:100%;margin:1.2rem 0;font-size:.95rem}
+.mg th,.mg td{border:1px dashed rgba(26,26,24,.35);padding:.5rem .8rem;text-align:left;font-weight:400;vertical-align:top}
+.mg th{font-family:var(--mono);font-size:.78rem;color:var(--muted)}
+.mg td:first-child{font-family:var(--mono);font-size:.8rem;color:var(--muted);white-space:nowrap}
+.mg.hl td:last-child,.mg.hl th:last-child{color:var(--accent)}
+
+/* 范式图 */
+.figs{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.3fr);gap:1.4rem;margin:1.4rem 0 .4rem;align-items:start}
+.fig{border:1px solid var(--line);background:var(--card);padding:.8rem}
+.fig svg{width:100%;height:auto;display:block}
+.fig svg text,.g4 svg text{stroke:none}
+.fig svg text{font-family:var(--serif);font-size:13px;fill:var(--ink)}
+.fig svg .m{font-family:var(--mono);font-size:10.5px;fill:var(--muted)}
+.fig svg .a{fill:var(--accent);font-family:var(--hand);font-size:13px}
+.cap{font-family:var(--mono);font-size:.74rem;color:var(--muted);margin:.4rem 0 0}
+
+/* 走查：竖向链路 */
+.walk{list-style:none;margin:1.4rem 0 0;padding:0}
+.walk li{position:relative;display:grid;grid-template-columns:2.6rem 1fr;gap:.2rem .8rem;padding:0 0 .9rem}
+.walk li::before{content:"";position:absolute;left:.85rem;top:1.7rem;bottom:.1rem;border-left:1px dashed rgba(26,26,24,.3)}
+.walk li:last-child::before{display:none}
+.walk .d{font-family:var(--mono);font-size:.78rem;color:var(--accent);padding-top:.15rem}
+.walk b{font-weight:600}
+.walk .io{display:block;margin-top:.25rem;border:1px solid var(--line);background:var(--card);padding:.35rem .8rem;font-size:.9rem;line-height:1.6}
+.walk .io span{color:var(--muted);font-family:var(--mono);font-size:.72rem;letter-spacing:.06em;margin-right:.6rem}
+.walk .io+.io{margin-top:.35rem}
+.walk .st{display:inline-block;font-family:var(--mono);font-size:.72rem;border:1px solid var(--accent);color:var(--accent);padding:0 .45rem;margin-left:.4rem}
+.walk .mute{color:var(--muted)}
+
+/* 三次倒推：贴胶带的卡 */
+.rv{margin:1.4rem 0 .4rem;border:1px solid var(--line);background:var(--card);padding:.6rem 1.3rem;box-shadow:0 22px 44px -30px rgba(26,26,24,.4)}
+.rv>div{display:grid;grid-template-columns:5.5rem 1fr;gap:.2rem 1rem;padding:.9rem 0;border-bottom:1px dashed var(--line)}
+.rv>div:last-child{border-bottom:0}
+.rv b{font-weight:600}.rv .pb{color:var(--muted)}
+.rv .ch i{font-style:normal;font-family:var(--mono);font-size:.72rem;color:var(--accent);margin-right:.5rem}
+
+/* 设计判断 */
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2rem;margin-top:1.2rem}
+.g4>div{border-top:1px solid var(--ink);padding-top:.5rem}
+.g4 svg{width:100%;height:auto;display:block;margin:.3rem 0}
+.g4 svg text{font-family:var(--serif);font-size:11px;fill:var(--ink)}
+.g4 b{font-weight:600;font-size:.95rem}
+.g4 p{margin:.2rem 0 0;color:var(--muted);font-size:.88rem;line-height:1.6}
+
+/* 产品设计：线框 + 高保真 */
+.sub2{display:flex;align-items:baseline;gap:.8rem;margin:1.6rem 0 .2rem}
+.wfd{margin-top:2.4rem}.wfd summary{cursor:pointer;list-style:none}.wfd summary::-webkit-details-marker{display:none}
+.wfd summary b::before{content:"+";display:inline-block;width:1.1rem;font-family:var(--mono);color:var(--accent)}
+.wfd[open] summary b::before{content:"−"}.wfd summary:hover .mono{color:var(--accent)}
+.sub2 b{font-weight:600}
+.wfs{display:grid;grid-template-columns:1fr 1fr;gap:1.6rem;margin-top:1rem}
+.wf{border:1px solid var(--line);background:var(--card);padding:0 0 .8rem;box-shadow:0 22px 44px -32px rgba(26,26,24,.4)}
+.wf .bar{font-family:var(--mono);font-size:.74rem;letter-spacing:.08em;color:var(--muted);padding:.5rem .9rem;border-bottom:1px solid var(--line);background:var(--under)}
+.wf .in{padding:.8rem .9rem}.wf .cap{padding:0 .9rem}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;padding:.8rem .9rem}
+.cols>div>i{display:block;font-style:normal;font-family:var(--mono);font-size:.72rem;color:var(--accent);margin-bottom:.3rem}
+.ca{border:1px solid var(--line);padding:.3rem .5rem;margin-bottom:.4rem;font-size:.82rem;line-height:1.5;background:var(--bg)}
+.ca small{display:block;color:var(--muted);font-size:.72rem}.ca.mu{border-style:dashed;color:var(--muted)}
+.wt{list-style:none;margin:0;padding:0 0 0 .9rem;border-left:1px dashed rgba(26,26,24,.35)}
+.wt li{position:relative;padding:.1rem 0 .55rem .6rem;font-size:.85rem}
+.wt li::before{content:"";position:absolute;left:-1.2rem;top:.7rem;width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.wt li small{color:var(--muted);margin-left:.4rem;font-size:.74rem}
+.rw{display:grid;grid-template-columns:5.2rem 1fr;gap:.2rem .6rem;font-size:.82rem;padding:.35rem 0;border-bottom:1px dashed rgba(26,26,24,.25)}
+.rw span:first-child{color:var(--muted);font-family:var(--mono);font-size:.72rem}
+.fld{display:inline-block;border:1px solid var(--ink);padding:0 .6rem;margin:.1rem .3rem .1rem 0;background:var(--bg)}
+.tg{display:inline-block;width:1.6rem;height:.9rem;border:1px solid var(--accent);border-radius:1rem;position:relative;vertical-align:middle;margin-right:.4rem}
+.tg::after{content:"";position:absolute;right:2px;top:2px;width:.55rem;height:.55rem;border-radius:50%;background:var(--accent)}
+.ev2{font-size:.84rem;padding:.35rem 0;border-bottom:1px dashed rgba(26,26,24,.25)}
+.ev2 small{color:var(--muted);display:block;font-family:var(--mono);font-size:.7rem}
+.btns{display:flex;gap:.5rem;margin-top:.6rem}.btns span{border:1px solid var(--ink);padding:.05rem .8rem;font-size:.8rem}
+.btns span:first-child{border-color:var(--accent);color:var(--accent)}
+/* 高保真图位：把图片按文件名放进 assets/strategy/ 即可替换占位 */
+.shots{display:grid;grid-template-columns:1.6fr 1fr;grid-template-rows:auto auto;gap:1.4rem;margin-top:1rem}
+.shot{margin:0;border:1px solid var(--line);background:var(--card);box-shadow:0 26px 50px -34px rgba(26,26,24,.45)}
+.shot.big{grid-row:1/3;display:flex;flex-direction:column}
+.shot .bar{display:flex;gap:.35rem;align-items:center;padding:.45rem .7rem;border-bottom:1px solid var(--line);background:var(--under)}
+.shot .bar i{width:7px;height:7px;border-radius:50%;background:rgba(26,26,24,.2)}.shot .bar i:first-child{background:var(--accent)}
+.shot img{display:block;width:100%;height:auto}
+.shot.empty img{display:none}
+.shot.empty .ph{display:flex}
+.ph{display:none;flex-direction:column;align-items:center;justify-content:center;gap:.4rem;aspect-ratio:16/10;margin:.8rem;border:1px dashed rgba(26,26,24,.3);background:repeating-linear-gradient(135deg,transparent 0 9px,rgba(26,26,24,.035) 9px 10px);text-align:center;padding:1rem}
+.shot.big .ph{aspect-ratio:auto;min-height:22rem;flex:1}
+.shot.big img{flex:1;object-fit:cover;object-position:top}
+.shot figcaption{padding:.5rem .8rem .7rem;font-family:var(--mono);font-size:.74rem;color:var(--muted);border-top:1px solid var(--line)}
+
+/* 评测链路 */
+.ev{margin:1rem 0;padding:0;list-style:none}
+.ev li{display:grid;grid-template-columns:4.5rem 1fr;gap:1rem;padding:.5rem 0;border-top:1px dashed rgba(26,26,24,.3);color:var(--muted)}
+.ev li b{color:var(--ink);font-weight:600;font-family:var(--mono);font-size:.8rem}
+.ev li.cmp b{color:var(--accent)}
+
+/* 人机协同 */
+.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:1.8rem;margin-top:1.2rem}
+.tri>div{border-top:1px solid var(--ink);padding-top:.7rem}.tri p{margin:.4rem 0 0;color:var(--muted)}
+
+.pn{display:grid;grid-template-columns:1fr 1fr;gap:1rem;border-top:1px solid var(--line);padding:2rem 0 0;margin-top:1rem}
+.pn>*{display:flex;flex-direction:column;gap:.4rem}
+.pn .nx{text-align:right;align-items:flex-end}
+.pn b{font-weight:600;font-size:clamp(1.1rem,2.2vw,1.5rem)}
+.pn a b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.28em;text-decoration-color:var(--line)}
+.pn a:hover b,.pn a:hover .mono{color:var(--accent)}
+.pn a:hover b{text-decoration-color:var(--accent)}
+
+/* 联系（与主页一致） */
+footer{padding:0 var(--pad);max-width:78rem;margin:3rem auto 0}
+.fin{border-top:1px solid var(--line);padding:5rem 0 4rem}
+.sh{margin:0 0 3.2rem}
+.sh h2{display:flex;align-items:baseline;gap:1.1rem;margin:0;font-family:var(--serif);font-weight:400;font-size:clamp(1.35rem,2.2vw,1.7rem);letter-spacing:.32em;color:var(--ink);line-height:1.3}
+.sh h2 .en{font-family:var(--mono);font-size:.72rem;letter-spacing:.16em;color:var(--muted);text-transform:uppercase}
+.sh .wv{display:block;width:6.5rem;height:10px;margin:.5rem 0 0;overflow:visible}
+.sh .wv path{fill:none;stroke:var(--accent);stroke-width:1.3;stroke-linecap:round}
+.end{font-size:clamp(1.4rem,2.8vw,2.1rem);font-weight:600;line-height:1.6;margin:0 0 2.6rem;letter-spacing:.03em;max-width:40rem}
+.links{display:flex;flex-wrap:wrap;gap:.6rem 2rem}
+.links a:hover,.wx:hover{color:var(--accent)}
+.wx{position:relative;cursor:pointer}
+.qr{position:absolute;bottom:calc(100% + .8rem);left:50%;transform:translateX(-50%) translateY(4px);background:var(--card);border:1px solid var(--line);padding:.6rem;box-shadow:0 18px 36px -20px rgba(26,26,24,.45);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:10}
+.qr img{display:block;width:9rem;height:auto}
+.wx:hover .qr,.wx.open .qr{opacity:1;transform:translateX(-50%)}
+.hide{display:none!important}
+
+@media(max-width:860px){
+.cs{grid-template-columns:1fr}.side{flex-direction:row;flex-wrap:wrap;gap:.6rem 1.6rem;padding-top:.4rem}
+.figs,.wfs,.tri,.shots{grid-template-columns:1fr}.shot.big{grid-row:auto}.shot.big .ph{min-height:12rem;height:auto;aspect-ratio:16/10}
+.g4{grid-template-columns:1fr 1fr}.rv>div{grid-template-columns:1fr}.mg{font-size:.85rem}.mg td:first-child{white-space:normal}
+.cols{grid-template-columns:1fr}}
+.meta{display:flex;flex-wrap:wrap;gap:.2rem 1.8rem;margin:1rem 0 0}.rv .pb i{font-style:normal;font-family:var(--mono);font-size:.72rem;color:var(--muted);margin-right:.5rem}.tri b{font-weight:600;display:block;margin-top:.1rem}.note{color:var(--muted);font-size:.9rem;margin:.8rem 0 0}
+.shots{grid-template-columns:1fr 1fr}.shot.big{grid-row:auto;grid-column:1/3;display:block}.frame{position:relative;width:100%;aspect-ratio:1440/900;overflow:hidden;background:#fff}.frame iframe{position:absolute;left:0;top:0;width:1440px;height:900px;border:0;transform-origin:0 0;pointer-events:none}
+.links .cp{color:inherit;border-bottom:1px solid currentColor;font:inherit;background:none;border-top:0;border-left:0;border-right:0;padding:0;cursor:pointer}.links .cp i{font-style:normal;opacity:.6;margin-left:.4rem}
+.toast{position:fixed;left:50%;bottom:2rem;transform:translateX(-50%);background:var(--ink);color:#f7f7f5;padding:.6rem 1.4rem;border-radius:.4rem;font-size:.9rem;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none}.toast.on{opacity:1}
+.hn.mk{font-family:var(--mono);color:var(--muted);font-size:.74rem;line-height:1.6;transform:none;border:1px solid var(--line);background:var(--card);padding:.35rem .6rem}.hn.mk b{display:block;color:var(--ink);font-weight:600;letter-spacing:.03em}.hn.mk::before{border-top-color:var(--line)}.shots{grid-template-columns:1fr 1fr;gap:1.2rem}.shot.big{grid-column:auto;display:block}.shot{cursor:zoom-in}@media (max-width:860px){.shots{grid-template-columns:1fr}}
+.lb{position:fixed;inset:0;z-index:80;background:rgba(26,26,24,.88);display:none;align-items:center;justify-content:center;flex-direction:column;gap:.8rem;padding:1rem}.lb.on{display:flex}.lb-f{position:relative;overflow:hidden;background:#fff;width:min(92vw,calc(84vh*1.6),1440px);aspect-ratio:1440/900}.lb-f iframe{position:absolute;left:0;top:0;width:1440px;height:900px;border:0;transform-origin:0 0;pointer-events:none}.lb-c{margin:0;color:#f7f7f5;font-size:.85rem}.lb-x{position:absolute;top:.8rem;right:1rem;background:none;border:0;color:#f7f7f5;font-size:2rem;line-height:1;cursor:pointer}
+@media(max-width:480px){.nav nav{gap:1.1rem}.nav .me{letter-spacing:.08em}}
+</style></head><body>
+
+<header class="nav mono"><a class="me" href="index.html">林秋岳</a><nav><a href="index.html">首页</a><a href="index.html#principles">理念</a><a class="on" aria-current="page" href="index.html#work">项目</a><a href="#contact">联系</a></nav></header>
+
+<div class="wrap">
+<h1>一个事件、信息、数据，在业务逻辑里是噪音，还是预期差机会？</h1>
+<p class="sub">事件策略 Agent　·　投研市场事件驱动场景<span class="stamp">示意数据 · 不构成投资建议</span></p>
+<p class="meta mono"><span>角色　独立完成产品设计与范式建模</span><span>形态　本地部署，自动运行</span><span>使用者　职业交易员</span></p>
+
+<section class="cs"><h2 class="mono tag">01 · 业务场景</h2><div class="body">
+<p class="q">LLM 每次都能说出道理，但不具备固定的业务立场，无法保持逻辑一致性</p>
+<p data-k="a1">投研市场每天有大量新闻、政策、报告，过去处理全靠交易员的经验与记忆。产品设计从职业交易员的真实工作流出发，把他判断事件的思路抽象成业务范式，翻译成状态机与规则约束，让系统自动扫描、关联、跟踪、核验，关键结论交人复核。</p>
+<p data-k="a2">同一个事件问通用 AI 三次，它可能给出三种自洽却相反的解读。LLM 可以有更“聪明”的语义理解、意图识别、知识推理等通用能力，但在严肃决策场景里，没有稳定口径的“聪明”，反而是最大的风险。</p></div>
+<aside class="side"><div data-a="a1" class="hn r">人脑记忆补充<br>+ 自动任务</div><div data-a="a1" class="hn mk"><b>定时循环与本地状态库</b>自动跟踪，保持上下文一致性</div><div data-a="a2" class="hn mk"><b>Harness · 业务护栏与口径锚定</b>在业务逻辑判断里限制模型自由发散，用确定性规则框定</div></aside></section>
+
+<section class="cs"><h2 class="mono tag">02 · 业务范式</h2><div class="body">
+<p class="q" data-k="b1">事件<span class="rp">预期差</span>是一个业务状态；证伪与兑现，是策略结论。</p>
+<p data-k="b2">事件刚扫描到时，无法定义是噪音还是预期差，需要在观察期内按业务信号判定，系统边界外场景交人工处理。</p>
+<div class="fig" data-k="b3" style="margin-top:1.2rem"><svg viewBox="0 0 440 250" fill="none" stroke="currentColor" stroke-width="1" role="img" aria-label="事件状态机：观察期后分为兑现、证伪、待人工判定">
+<defs><marker id="h" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1L9 5L0 9" stroke="#9c4a2f" fill="none"/></marker></defs>
+<rect x="6" y="104" width="86" height="40"/><text x="20" y="129">事件出现</text>
+<rect x="136" y="104" width="100" height="40" stroke="#9c4a2f"/><text x="156" y="129" style="fill:#9c4a2f">观察期</text><text class="m" x="150" y="160">预期差 · 业务状态</text>
+<path d="M126 96c18-14 98-14 118 4s-8 54-62 54-80-26-56-58" stroke="#9c4a2f" stroke-width="1.2"/>
+<rect x="320" y="14" width="112" height="46"/><text x="354" y="34">兑现</text><text class="m" x="328" y="51">异动 → 发酵 → 退潮</text>
+<rect x="320" y="101" width="112" height="46" stroke-dasharray="4 3"/><text x="338" y="121">待人工判定</text><text class="m" x="338" y="138">系统无把握时</text>
+<rect x="320" y="188" width="112" height="46"/><text x="354" y="208">证伪</text><text class="m" x="338" y="225">策略结论</text>
+<path d="M92 124H136" stroke="#9c4a2f" marker-end="url(#h)"/>
+<path d="M236 112C270 96 290 62 320 46" stroke="#9c4a2f" marker-end="url(#h)"/>
+<path d="M236 124H320" stroke="#9c4a2f" stroke-dasharray="4 3" marker-end="url(#h)"/>
+<path d="M236 136C270 152 290 186 320 202" stroke="#9c4a2f" marker-end="url(#h)"/>
+<text class="a" x="190" y="52">窗口内出现业务响应</text><text class="a" x="190" y="244">到期无响应 / 反向信号</text></svg><p class="cap">状态机　简化展示</p></div>
+<details class="wfd"><summary class="sub2"><b>走一遍</b><span class="mono">一个事件从扫描到结论 · 点开查看</span><span class="stamp">示意</span></summary><ol class="walk"><li><span class="d">D0</span><div><b>建档落库 · 设预期</b><span class="st">进入观察期</span><span class="io"><span>结构化</span>类型 政策 · 来源 官方 · 权重级 高<br><span class="mute">无一手出处的传闻只作参考，不进状态机</span></span><span class="io"><span>关联与预期</span>静态产业链表 + 当日讨论新增对象；设定窗口内出现业务响应 → 兑现，到期无响应 → 证伪</span></div></li><li><span class="d">D1</span><div><b>静默跟踪</b><span class="io"><span>原始读数</span>响应偏弱，关联标的无异动 → 未进阈值区间，继续留在观察期</span></div></li><li><span class="d">D3</span><div><b>异动触发</b><span class="st">兑现 · 异动</span><span class="io"><span>原始读数</span>读数进入阈值区间，关联标的出现异动；与 D0、D1 原始记录比对，口径一致</span></div></li><li><span class="d">D5</span><div><b>核验 · 出结论</b><span class="st">兑现 · 发酵</span><span class="io"><span>输出交接</span>对照 D0 预期确认兑现，阶段升为发酵；结论卡附完整原始依据，交交易员复核</span></div></li></ol></details></div>
+<aside class="side"><div data-a="b1" class="hn ">预期差 = 状态，<br><del>结论</del></div><div data-a="b2" class="hn mk"><b>显式状态机</b>把模糊信息拆成可定义、追踪的离散状态</div><div data-a="b3" class="hn mk"><b>中断挂起</b>非终态不强行收敛；系统无法判定或分支冲突时，中断挂起并移交人工</div></aside></section>
+
+<section class="cs"><h2 class="mono tag">03 · 设计判断：三次倒推</h2><div class="body"><div class="rv tape">
+<div data-k="c1"><b>观察周期</b><div><span class="pb"><i style="font-style:normal;font-family:var(--mono);font-size:.72rem;color:var(--muted);margin-right:.5rem">问题</i>初版按固定 1–2 天硬切，无响应就移除——但市场热度动态直接影响事件兑现度，可能有效事件“刚被系统删掉、市场才开始启动”。</span><br><span class="ch"><i style="font-style:normal;font-family:var(--mono);font-size:.72rem;color:var(--muted);margin-right:.5rem">判断</i>改为“基础窗口 + 信号触发动态延长”，出现弱信号的事件自动续期，历史事件沉淀入本地库。</span><br><span><i style="font-style:normal;font-family:var(--mono);font-size:.72rem;color:var(--muted);margin-right:.5rem">理由</i>人脑容易在等待中遗忘长周期事件，周期与记忆由系统兜底。</span></div></div>
+<div data-k="c2"><b>幻觉控制</b><div><span class="pb"><i style="font-style:normal;font-family:var(--mono);font-size:.72rem;color:var(--muted);margin-right:.5rem">问题</i>早期让模型基于昨天的“分析结论”继续推演，一旦前一天误判，第二天模型会顺着旧结论编造理由，无视真实的市场读数。</span><br><span class="ch"><i style="font-style:normal;font-family:var(--mono);font-size:.72rem;color:var(--muted);margin-right:.5rem">判断</i>切断语义结论的链式继承——每日只存档客观原始读数，每次分析必须重新直面原始数据，再与历史读数比对。</span><br><span><i style="font-style:normal;font-family:var(--mono);font-size:.72rem;color:var(--muted);margin-right:.5rem">理由</i>防止幻觉沿语义链滚雪球放大，确保每一步判断都能回溯到原始事实。</span></div></div>
+<div data-k="c3"><b>业务锚点</b><div><span class="pb"><i style="font-style:normal;font-family:var(--mono);font-size:.72rem;color:var(--muted);margin-right:.5rem">问题</i>让 AI 自由分析，结果随提问方式漂移，没有统一尺度。</span><br><span class="ch"><i style="font-style:normal;font-family:var(--mono);font-size:.72rem;color:var(--muted);margin-right:.5rem">判断</i>建立业务状态机和阈值区间，且随市场环境基线动态浮动。</span><br><span><i style="font-style:normal;font-family:var(--mono);font-size:.72rem;color:var(--muted);margin-right:.5rem">理由</i>AI 没有场景主体性，需要状态机给它固定立场；而市场的多变性决定，写死的数字在极端行情下大多失真。</span></div></div>
+</div><p class="note">另有两处底层机制：双向扫描（从事件查信号，也从信号反追事件），以及事件源的权重分级。</p></div>
+<aside class="side"><div data-a="c1" class="hn mk"><b>本地状态库 + 上下文拼装</b>用本地记录与编排控制上下文，不依赖模型记忆</div><div data-a="c2" class="hn mk"><b>输入过滤 + 上下文隔离</b>历史推理结论不进次日 Prompt，防止链式放大</div><div data-a="c3" class="hn s">出错了 → prompt？<span class="rp">规则</span>？数据？</div></aside></section>
+
+<section class="cs w"><h2 class="mono tag">04 · 产品呈现</h2>
+<div class="sub2"><b>产品界面</b><span class="mono">高保真 · 数据为示意，已脱敏</span></div>
+<div class="shots"><figure class="shot big tape" role="button" tabindex="0" title="点击放大"><div class="bar"><i></i><i></i><i></i></div><div class="frame"><iframe src="assets/strategy/board-01.html" title="事件跟踪看板" loading="lazy" tabindex="-1"></iframe></div><figcaption>01 · 事件跟踪看板　按状态机分列，系统无法判定的单独归入“待人工判定”</figcaption></figure><figure class="shot big tape" role="button" tabindex="0" title="点击放大"><div class="bar"><i></i><i></i><i></i></div><div class="frame"><iframe src="assets/strategy/board-02.html" title="系统无法判定，转人工" loading="lazy" tabindex="-1"></iframe></div><figcaption>02 · 转人工工作台　系统打包原始依据与倾向，人的裁定回流沉淀为新口径草案</figcaption></figure></div></section>
+
+<section class="cs"><h2 class="mono tag">05 · 评测、协同与边界</h2><div class="body">
+<p class="q">评测按业务链路拆开，各环节独立</p>
+<ul class="ev"><li><b>扫描</b>召回率（真事件找全了多少）、精确率（放进多少噪音）</li><li><b>关联</b>标的集合的精确率、召回率</li><li><b>判定</b>与交易员历史标注的一致率</li><li><b>跟踪</b>完整周期跟踪率、结论稳定性、依据可追溯比例</li><li class="cmp"><b>对照</b>同一批事件交给通用 AI，对比结论一致性与抗漂移能力</li></ul>
+<div class="tri" data-k="d1"><div><span class="mono tag">自动归档</span><b>规则命中明确</b><p>信号与阈值完全匹配，系统直接下结论，人可随时抽检、撤回。</p></div><div><span class="mono tag">默认生效</span><b>带修正窗口</b><p>有完整依据的结论先生效，窗口期内人可确认或修正，修正自动回流为标注。</p></div><div><span class="mono tag">转人工</span><b>系统无法判定</b><p>读数卡在区间边缘、多源冲突或口径对不上时不硬判，带着整理好的材料与倾向交人裁定。</p></div></div>
+<p class="note" data-k="d2">权限隔离：扫描、业务分析、对话三类任务各自限定权限。外部文本先结构化落档、过规则校验才进入状态机；对话默认只读，任何状态改动必须经过显式确认节点。业务状态落在后台，不依赖会话记忆。</p></div>
+<aside class="side"><div data-a="d1" class="hn mk"><b>分级人机回路</b>高确定性自动跑，边缘态触发中断拦截；人工修正自动回流</div><div data-a="d2" class="hn mk"><b>读写权限隔离</b>对话 Agent 降权为只读态；外部非结构化输入先过清洗</div><div data-a="d2" class="hn r s">能回滚吗？不能 →<br>只能人确认，<del>自动执行</del></div></aside></section>
+
+<section class="cs"><h2 class="mono tag">06 · 迁移<span class="stamp">推演</span></h2><div class="body">
+<table class="mg" data-k="e1"><tr><th></th><th>投研事件策略</th><th>电商选品机会（迁移推演）</th></tr><tr><td>事件</td><td>新闻、政策、研报</td><td>平台热议话题、规则变动、节日趋势</td></tr><tr><td>观察期</td><td>市场有没有响应事件</td><td>搜索指数与转化销量有没有响应</td></tr><tr><td>证伪</td><td>到期无响应，移除出列</td><td>到期无起量，放弃跟进</td></tr><tr><td>兑现</td><td>异动 → 发酵 → 退潮</td><td>起量 → 爆发 → 衰退</td></tr></table>
+<p data-k="e2">在这个架构里，LLM 负责读懂非结构化文本，循环机制驱动系统持续对照目标跟踪，工程底座（Harness）接通外部数据与执行护栏。三者协作，推动系统在动态业务中向目标收敛。因此只要业务范式能抽象成“事件—观察—结论”的状态机，换掉信号定义与阈值，就可以迁移到新场景。</p></div>
+<aside class="side"><div data-a="e1" class="hn ">信号与逻辑定义<br>依赖业务理解</div><div data-a="e2" class="hn mk"><b>Agent = LLM + Harness</b></div></aside></section>
+
+<nav class="pn" aria-label="案例切换"><span></span><a class="nx" href="case-scopeguard.html"><span class="mono">下一个 →</span><b>知止（PM 工作助手）</b></a></nav>
+</div>
+
+<footer id="contact"><div class="fin">
+  <div class="sh"><h2>联系<span class="en">Contact</span></h2><svg class="wv" viewBox="0 0 120 10" aria-hidden="true"><path d="M2 6q7-5 14 0t14 0t14 0t14 0t14 0t14 0t14 0t14 0"/></svg></div>
+  <p class="end">探索欲是这个时代的钥匙，不困于旧，向未知处。</p>
+  <div class="links mono">
+    <span>邮箱 · <button type="button" class="cp" data-copy="lin270085@gmail.com">lin270085@gmail.com<i>点击复制</i></button></span>
+    <span class="wx" id="wx" tabindex="0">微信 · 扫码<span class="qr"><img src="wechat.png" alt="微信二维码" onerror="document.getElementById('wx').classList.add('hide')"></span></span>
+    <span>GitHub · <a href="https://github.com/Linqy-Leo" target="_blank" rel="noopener">Linqy-Leo</a></span>
+  </div>
+</div></footer>
+<script>
+(function(){var wx=document.getElementById('wx');wx.addEventListener('click',function(e){e.stopPropagation();wx.classList.toggle('open')});document.addEventListener('click',function(){wx.classList.remove('open')});})();
+(function(){
+var mq=matchMedia('(min-width:861px)');
+function pin(){document.querySelectorAll('.cs').forEach(function(sec){var side=sec.querySelector('.side');if(!side)return;
+  var ns=[].slice.call(side.querySelectorAll('.hn[data-a]'));
+  if(!mq.matches){side.classList.remove('pin');side.style.height='';ns.forEach(function(n){n.style.top=''});return}
+  side.classList.add('pin');var st=side.getBoundingClientRect().top,last=-1e9,bottom=0;
+  ns.map(function(n){var t=sec.querySelector('[data-k="'+n.dataset.a+'"]');return [n,t?t.getBoundingClientRect().top-st:0]})
+    .sort(function(a,b){return a[1]-b[1]})
+    .forEach(function(p){var y=Math.max(p[1],last+14);p[0].style.top=y+'px';last=y+p[0].offsetHeight;bottom=Math.max(bottom,last)});
+  side.style.height=bottom+'px'})}
+addEventListener('resize',pin);addEventListener('load',pin);document.querySelectorAll('details').forEach(function(d){d.addEventListener('toggle',pin)});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(pin);pin();
+})();
+</script>
+<script>(function(){function f(){document.querySelectorAll('.frame').forEach(function(e){e.firstElementChild.style.transform='scale('+(e.clientWidth/1440)+')'})}addEventListener('resize',f);addEventListener('load',f);f()})()</script>
+<div id="toast" class="toast" role="status"></div>
+<script>function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove('on')},1800)}document.addEventListener('click',function(e){var b=e.target.closest('.cp');if(!b)return;var v=b.getAttribute('data-copy');function ok(){toast('邮箱已复制')}function fb(){var x=document.createElement('textarea');x.value=v;x.style.position='fixed';x.style.opacity='0';document.body.appendChild(x);x.select();try{document.execCommand('copy');ok()}catch(_){toast('复制失败，请手动复制')}document.body.removeChild(x)}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(v).then(ok,fb)}else fb()});</script>
+<div id="lb" class="lb" role="dialog" aria-modal="true" aria-label="产品界面大图"><button class="lb-x" type="button" aria-label="关闭">×</button><div class="lb-f"><iframe title="产品界面大图" tabindex="-1"></iframe></div><p class="lb-c"></p></div>
+<script>(function(){var lb=document.getElementById('lb'),fr=lb.querySelector('iframe'),box=lb.querySelector('.lb-f'),cap=lb.querySelector('.lb-c'),last=null;function fit(){fr.style.transform='scale('+(box.clientWidth/1440)+')'}function open(f){last=f;fr.src=f.querySelector('iframe').getAttribute('src');var c=f.querySelector('figcaption');cap.textContent=c?c.textContent:'';lb.classList.add('on');fit();lb.querySelector('.lb-x').focus()}function close(){lb.classList.remove('on');fr.removeAttribute('src');if(last)last.focus()}document.querySelectorAll('.shot[role=button]').forEach(function(f){f.addEventListener('click',function(){open(f)});f.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();open(f)}})});lb.addEventListener('click',function(e){if(e.target===lb||e.target.classList.contains('lb-x'))close()});addEventListener('keydown',function(e){if(e.key==='Escape'&&lb.classList.contains('on'))close()});addEventListener('resize',fit)})();</script>
+</body></html>

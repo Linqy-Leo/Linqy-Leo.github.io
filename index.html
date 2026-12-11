@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>林秋岳 · 好的业务判断，不取决于谁在判断</title>
+<meta name="description" content="林秋岳，AI Builder 产品。好的业务判断，不取决于谁在判断——让 AI 产品设计，从人积累的业务范式里生长出来。">
+<meta name="theme-color" content="#f7f7f5">
+<meta name="twitter:card" content="summary">
+<meta property="og:type" content="website">
+<meta property="og:title" content="林秋岳 · 好的业务判断，不取决于谁在判断">
+<meta property="og:description" content="AI Builder 产品。让 AI 产品设计，从人积累的业务范式里生长出来。">
+<!-- 部署后补：<meta property="og:image" content="https://你的地址/cover.png"> -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='6' fill='%239c4a2f'/%3E%3Ctext x='32' y='45' font-size='38' text-anchor='middle' fill='%23f7f7f5' font-family='serif'%3E林%3C/text%3E%3C/svg%3E">
+<style>
+@font-face{font-family:"SiteSerif";src:url("fonts/serif-400.woff") format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:"SiteSerif";src:url("fonts/serif-700.woff") format("woff");font-weight:600 700;font-display:swap}
+:root{--bg:#f7f7f5;--under:#ecebe6;--card:#fcfcfa;--ink:#1a1a18;--muted:#6c6c66;--line:rgba(26,26,24,.13);--accent:#9c4a2f;--pad:clamp(1.2rem,5vw,4rem);--serif:"SiteSerif","Songti SC","STSong","Noto Serif SC","Source Han Serif SC",serif;--mono:ui-monospace,"SFMono-Regular",Consolas,Menlo,"SiteSerif",monospace;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:calc(4.2rem + env(safe-area-inset-top,0px))}
+:root{--inl:calc(max(0px,(100% - 78rem)/2) + var(--pad))}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--serif);line-height:1.8;-webkit-font-smoothing:antialiased}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.22;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .45 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+a{color:inherit;text-decoration:none}
+.mono{font-family:var(--mono);font-size:.78rem;letter-spacing:.08em;color:var(--muted)}
+.tag,.go{color:var(--accent)}
+.go{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.3em;text-decoration-color:rgba(156,74,47,.45)}
+.go:hover{text-decoration-color:var(--accent)}
+.hide{display:none!important}
+.nav{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;justify-content:space-between;align-items:center;padding:1.5rem var(--inl);border-bottom:1px solid transparent;transition:background .35s,padding .35s,border-color .35s}
+.nav.solid{background:rgba(247,247,245,.9);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom-color:var(--line);padding-top:.9rem;padding-bottom:.9rem}
+.nav nav{display:flex;gap:1.8rem}.nav a:hover{color:var(--accent)}
+.nav .me{color:var(--ink);letter-spacing:.2em}
+
+/* ---------- 首屏：底稿 + 纸面（canvas 擦亮） ---------- */
+.hero{position:relative;min-height:100svh;overflow:hidden}
+.under,.paper{position:absolute;inset:0}
+.paper{display:block;width:100%;height:100%}
+.under{background-color:var(--under);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:56px 56px}
+.under svg{position:absolute;top:0;height:100%;left:var(--inl);width:calc(100% - 2 * var(--inl));overflow:visible}
+.under text{font-family:var(--mono);font-size:15px;fill:var(--accent);letter-spacing:.06em}
+.under .sk{stroke:var(--ink);stroke-opacity:.5;stroke-width:1;fill:none}
+.under .skt{font-family:var(--serif);font-size:17px;fill:var(--ink);fill-opacity:.78;text-anchor:middle;letter-spacing:.04em}
+.under .skt.h{fill:var(--accent);fill-opacity:1}
+.under .n{font-family:var(--serif);font-size:16px;fill:var(--accent);letter-spacing:.02em}
+.under .n.s{font-size:13.5px;fill-opacity:.85}
+.under .n.b{font-size:20px}
+.under .mt{font-family:var(--mono);font-size:12px;fill:var(--ink);fill-opacity:.55;letter-spacing:.08em}
+.under .dd{stroke:var(--accent);stroke-width:1.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.copy{position:relative;z-index:2;min-height:100svh;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:clamp(2.5rem,6vw,6rem);padding:6rem var(--inl) 5rem;pointer-events:none}
+.copy>div{max-width:44rem}
+h1{font-weight:600;font-size:clamp(2rem,4.8vw,4.2rem);line-height:1.3;margin:1.2rem 0 1.6rem;letter-spacing:.02em}
+.sub{font-size:clamp(1rem,1.6vw,1.25rem);color:var(--muted);margin:0}
+.cue{position:absolute;bottom:1.8rem;left:var(--inl);z-index:2}
+.c-t{display:none}@media (hover:none){.c-m{display:none}.c-t{display:inline}}
+
+/* ---------- 首屏：双层便签 ---------- */
+.stack{position:relative;width:min(22rem,100%);flex:none;pointer-events:auto}
+.card{border:1px solid var(--line);box-shadow:0 22px 44px -26px rgba(26,26,24,.4)}
+.card.back{position:absolute;inset:0;background-color:var(--under);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:14px 14px;transform:translate(16px,14px) rotate(-3.5deg);transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.card.front{position:relative;background:var(--card);padding:1.5rem 1.3rem .9rem;transform:rotate(1.2deg);transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.card.front::before{content:"";position:absolute;top:-.9rem;left:50%;width:5rem;height:1.6rem;transform:translateX(-50%) rotate(-2deg);background:rgba(156,74,47,.2)}
+.stack:hover .card.back{transform:translate(24px,22px) rotate(-5.5deg)}
+.stack:hover .card.front{transform:rotate(.4deg) translate(-3px,-3px)}
+.mob{display:block;width:100%;height:auto;margin:.6rem 0 .2rem}
+.mob text{font-family:var(--mono);font-size:11px;letter-spacing:.06em;fill:var(--muted)}
+.mob .node{fill:var(--card);stroke:var(--ink);stroke-opacity:.35}
+.mob .node.k{stroke:var(--accent);stroke-opacity:1}
+.mob .nt{fill:var(--ink);font-size:12px;text-anchor:middle}
+.mob .nt.k{fill:var(--accent)}
+.mob .th{stroke:var(--ink);stroke-opacity:.55;stroke-width:.9;fill:none}
+.mob .bar{stroke:var(--ink);stroke-width:1.6;stroke-linecap:round}
+.mob .hu{fill:var(--accent)}
+.mob .ai rect{fill:var(--ink);fill-opacity:.72}
+.mob .lbl{text-anchor:middle;font-size:10px}
+.mob .lbl.h{fill:var(--accent)}
+.stack .note{display:block;border-top:1px solid var(--line);padding-top:.7rem;margin-top:.2rem;line-height:1.6}
+
+/* ---------- 项目 ---------- */
+section.blk{padding:5.5rem var(--pad) 4rem;max-width:78rem;margin:0 auto}
+/* 区块标题：编号 · 中文标题 · 英文，下面一道手绘波浪线和一句引导语 */
+.sh{margin:0 0 3.2rem}
+.sh h2{display:flex;align-items:baseline;gap:1.1rem;margin:0;font-family:var(--serif);font-weight:400;font-size:clamp(1.35rem,2.2vw,1.7rem);letter-spacing:.32em;color:var(--ink);text-transform:none;line-height:1.3}
+.sh h2 .en{font-family:var(--mono);font-size:.72rem;font-weight:400;letter-spacing:.16em;color:var(--muted);text-transform:uppercase}
+.sh .wv{display:block;width:6.5rem;height:10px;margin:.5rem 0 0;overflow:visible}
+.sh .wv path{fill:none;stroke:var(--accent);stroke-width:1.3;stroke-linecap:round}
+.sh p{margin:.9rem 0 0;color:var(--muted);max-width:36rem}
+h2{font-weight:400;font-size:.8rem;font-family:var(--mono);letter-spacing:.14em;color:var(--muted);margin:0 0 2.4rem;text-transform:uppercase}
+.pj{position:relative;display:grid;grid-template-columns:1fr 1.4fr;gap:1.4rem 3.5rem;padding:2.8rem 1.4rem;border-top:1px solid var(--line);transition:background .25s}
+.pj::before,.pj::after{content:"";position:absolute;width:14px;height:14px;border:0 solid var(--accent)}
+.pj::before{top:-1px;left:0;border-top-width:1px;border-left-width:1px}
+.pj::after{bottom:-1px;right:0;border-bottom-width:1px;border-right-width:1px}
+.pj.k{cursor:pointer}.pj.k:hover{background:var(--card)}
+.pj.w>div{opacity:.55;transition:opacity .25s}.pj.w:hover>div{opacity:.75}.pj.w .go{text-decoration:none;color:var(--muted)}
+.pj.k:not(.w)::after{transition:width .3s,height .3s,border-color .3s}
+.pj.k:not(.w):hover::after{width:34px;height:34px;border-width:0 2px 2px 0}
+.pj.k:not(.w) .go{position:relative}.pj.k:not(.w):hover .go{text-decoration-color:var(--accent)}
+.pj h3{font-weight:600;font-size:clamp(1.5rem,3vw,2.2rem);line-height:1.35;margin:.4rem 0 1rem}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem}
+.chips span{border:1px solid var(--line);padding:.05rem .6rem}
+.tn{font-size:1.2rem;margin:.2rem 0 .4rem}.ds{margin:0 0 .6rem;color:var(--muted)}
+.mf{display:flex;flex-wrap:wrap;gap:.45rem .15rem;margin:1rem 0}
+.mf span{background:var(--under);padding:.2rem 1.15rem .2rem 1.05rem;white-space:nowrap;clip-path:polygon(0 0,calc(100% - .55rem) 0,100% 50%,calc(100% - .55rem) 100%,0 100%,.55rem 50%)}
+.mf span:first-child{padding-left:.75rem;clip-path:polygon(0 0,calc(100% - .55rem) 0,100% 50%,calc(100% - .55rem) 100%,0 100%)}
+
+/* ---------- 理念：文字块 | 图 ---------- */
+.pr{display:grid;grid-template-columns:minmax(0,1fr) minmax(15rem,20rem);gap:1rem clamp(2rem,6vw,5rem);align-items:center;border-top:1px solid var(--line);padding:3.2rem 0}
+.pr .hd{display:grid;grid-template-columns:2.4rem 1fr;align-items:baseline}
+.pr .no{font-size:1rem;color:var(--accent)}
+.pr .tx p{margin-left:2.4rem}
+.pr h3{margin:0 0 .7rem;font-weight:600;font-size:clamp(1.3rem,2.6vw,1.9rem);line-height:1.5}
+.pr p{margin:0;color:var(--muted);max-width:36rem}
+.art{margin:0}
+.art svg{display:block;width:100%;height:auto;overflow:visible}
+.art svg :not(.hand):not(.straight){vector-effect:non-scaling-stroke}
+.art figcaption{margin-top:.5rem;text-align:center;line-height:1.6}
+.art .s{stroke:var(--accent);stroke-width:1.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.art .m{stroke:var(--ink);stroke-opacity:.45;stroke-width:1.1;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.art:not(.vis) *{animation-play-state:paused!important}
+/* 一：载体演化 */
+.fr{opacity:0;transition:opacity 1s ease}
+.fr.on{opacity:1}
+.cap span{transition:color .6s}
+.cap span.on{color:var(--accent)}
+.code{font-family:var(--mono);font-size:12px;fill:var(--ink)}
+.code .k{fill:var(--accent)}
+.blink{animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+/* 二：立方体投影 */
+.art .lv{font-family:var(--mono);font-size:9px;letter-spacing:.12em;fill:var(--muted)}
+.art .plane{fill:rgba(26,26,24,.035);stroke:var(--ink);stroke-opacity:.38;stroke-dasharray:3 4}
+.art .shadow{fill:var(--ink);fill-opacity:.2;stroke:var(--ink);stroke-opacity:.65;stroke-width:1;stroke-linejoin:round}
+.art .ray{fill:none;stroke:var(--accent);stroke-opacity:.45;stroke-dasharray:2 3}
+/* 三：尺与两点（9 秒一轮） */
+.art .lv.k{fill:var(--accent)}
+.pt3{fill:var(--accent)}
+.hand{fill:none;stroke:var(--ink);stroke-opacity:.55;stroke-width:1.3;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:hand 9s infinite}
+@keyframes hand{0%,8%{stroke-dashoffset:1;opacity:1}30%{stroke-dashoffset:0;opacity:1}46%{opacity:1}56%,90%{stroke-dashoffset:0;opacity:.22}100%{stroke-dashoffset:0;opacity:0}}
+.ruler{animation:ruler 9s infinite}
+@keyframes ruler{0%,36%{transform:translateY(28px);opacity:0}48%,88%{transform:translateY(0);opacity:1}97%,100%{transform:translateY(0);opacity:0}}
+.rbody{fill:var(--under);stroke:var(--ink);stroke-opacity:.45}
+.tick{stroke:var(--ink);stroke-opacity:.45}
+.straight{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:straight 9s infinite}
+@keyframes straight{0%,52%{stroke-dashoffset:1;opacity:1}68%,90%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+
+/* ---------- 结尾 ---------- */
+footer{padding:0 var(--pad);max-width:78rem;margin:0 auto}
+.fin{border-top:1px solid var(--line);padding:5rem 0 4rem}
+
+.end{font-size:clamp(1.4rem,2.8vw,2.1rem);font-weight:600;line-height:1.6;margin:0 0 2.6rem;letter-spacing:.03em;max-width:40rem}
+.links{display:flex;flex-wrap:wrap;gap:.6rem 2rem}
+.links a:hover,.wx:hover{color:var(--accent)}
+.wx{position:relative;cursor:pointer}
+.qr{position:absolute;bottom:calc(100% + .8rem);left:50%;transform:translateX(-50%) translateY(4px);background:var(--card);border:1px solid var(--line);padding:.6rem;box-shadow:0 18px 36px -20px rgba(26,26,24,.45);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:10}
+.qr img{display:block;width:9rem;height:auto}
+.wx:hover .qr,.wx.open .qr{opacity:1;transform:translateX(-50%)}
+
+/* ---------- 案例页 ---------- */
+
+@media (max-width:860px){
+.copy{grid-template-columns:1fr;align-content:center}
+.stack{margin:1rem 0 0 .4rem;width:min(20rem,88%)}
+.pj{grid-template-columns:1fr}
+.pr{grid-template-columns:1fr;gap:.8rem}.pr .tx p{margin-left:0}.pr .hd{grid-template-columns:1.8rem 1fr}
+.pr .art{order:-1;max-width:20rem}
+
+.sh h2{flex-wrap:wrap;gap:.2rem .8rem}
+.under svg{left:50%;top:50%;width:1000px;height:584px;transform:translate(-50%,-50%)}}
+@media (prefers-reduced-motion: reduce){.blink,.ruler,.hand,.straight{animation:none}.straight{stroke-dashoffset:0}.hand{stroke-dashoffset:0;opacity:.22}}
+.toast{position:fixed;left:50%;bottom:2rem;transform:translateX(-50%);background:var(--ink);color:#f7f7f5;padding:.6rem 1.4rem;border-radius:.4rem;font-size:.9rem;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none}.toast.on{opacity:1}
+.links .cp{color:inherit;border-bottom:1px solid currentColor;font:inherit;background:none;border-top:0;border-left:0;border-right:0;padding:0;cursor:pointer}.links .cp i{font-style:normal;opacity:.6;margin-left:.4rem}
+.role{display:block;line-height:1.7;letter-spacing:.12em;margin-bottom:.2rem;color:var(--muted);opacity:.78}.role i{font-style:normal;opacity:.5}.tagl{display:block;font-size:.78rem;color:var(--muted);letter-spacing:.04em;margin:0 0 1.4rem}.creed{position:relative;margin:1.8rem 0 0;padding-top:1.1rem;max-width:28rem;color:var(--muted);font-size:.95rem;line-height:1.85}.creed::before{content:"";position:absolute;top:0;left:0;width:2.6rem;border-top:1px solid var(--accent)}.nav nav a{position:relative}.nav nav a.on{color:var(--accent)}.nav nav a.on::after{content:"";position:absolute;left:50%;bottom:-.55rem;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--accent)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.dn{position:absolute;right:var(--inl);bottom:1.6rem;z-index:2;display:flex;flex-direction:column;align-items:center;gap:.5rem;color:var(--muted);font-size:.72rem;letter-spacing:.2em;pointer-events:none;transition:opacity .5s}.dn.gone{opacity:0}.dn i{display:block;position:relative;overflow:hidden;width:1px;height:2.4rem;background:var(--line)}.dn i::after{content:"";position:absolute;left:0;top:-40%;width:1px;height:40%;background:var(--accent);animation:dnf 2.4s ease-in-out infinite}@keyframes dnf{0%{top:-40%;opacity:0}30%{opacity:1}100%{top:100%;opacity:0}}@media (prefers-reduced-motion:reduce){.dn i::after{animation:none;top:0;height:100%;opacity:.5}}
+@media(max-width:480px){.nav nav{gap:1.1rem}.nav .me{letter-spacing:.08em}}
+</style>
+</head>
+<body>
+<header class="nav mono" id="nav"><a class="me" href="#hero">林秋岳</a><nav><a href="#hero">首页</a><a href="#principles">理念</a><a href="#work">项目</a><a href="#contact">联系</a></nav></header>
+<section class="hero" id="hero">
+  <div class="under" aria-hidden="true">
+    <svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid meet">
+      <!-- 抬头 -->
+      <text class="mt" x="0" y="26">业务 AGENT · 草稿 v0.3　12.08 · 边做边记</text>
+      <g transform="rotate(-1.5 420 34)"><text class="n" x="420" y="34">全自动</text><path class="dd" d="M414 28h58"/><text class="n" x="484" y="34">→ 约束 + 部分自主</text></g>
+      <text class="n" x="830" y="30">Prompt ＞ RAG ＞ 微调</text>
+      <text class="n s" x="840" y="52">能不微调就不微调</text>
+
+      <!-- 骨架 -->
+      <g class="sk"><rect x="257" y="70" width="170" height="46"/><rect x="515" y="70" width="170" height="46"/><rect x="772" y="70" width="170" height="46"/><path d="M170 93H257M427 93H515M685 93H772M942 93H1030"/><path d="M249 88l8 5-8 5M507 88l8 5-8 5M764 88l8 5-8 5M1022 88l8 5-8 5"/></g>
+      <g class="dd"><rect x="0" y="70" width="170" height="46"/><rect x="1030" y="70" width="170" height="46"/></g>
+      <text class="skt h" x="85" y="99">人 · 定目标</text><text class="skt" x="342" y="99">感知</text><text class="skt" x="600" y="99">判断</text><text class="skt" x="857" y="99">执行</text><text class="skt h" x="1115" y="99">人 · 验结果</text>
+      <path class="dd" d="M503 94c-2-30 48-44 97-44s103 12 103 42-52 44-103 44-97-13-95-42"/>
+      <text class="n b" x="488" y="66">?</text>
+      <!-- 回验 -->
+      <path class="sk" stroke-dasharray="4 5" d="M1115 116C1115 178 85 178 85 124"/><path class="sk" d="M78 132l7-10 7 10"/>
+      <text class="n s" x="104" y="152" transform="rotate(-2 104 152)">（谁拍板？）</text>
+      <text class="n" x="420" y="194" transform="rotate(1 420 194)">这一步能写成规则吗？</text>
+      <path class="dd" d="M596 176q4-22 2-44M591 140l7-9 6 10"/>
+
+      <!-- 标语与便签之间的窄条 -->
+      <text class="n b" x="668" y="236" transform="rotate(-3 668 236)">交给人？</text>
+      <path class="dd" d="M668 250q42-5 86-3M670 257q34-3 70-1"/>
+      <text class="n" x="668" y="304">老手原来</text>
+      <text class="n" x="668" y="326">是怎么判断的？</text>
+      <text class="n s" x="676" y="350">→ 约访谈：他看</text>
+      <text class="n s" x="690" y="370">哪几个指标</text>
+      <text class="n s" x="668" y="410">说不知道 ＞ 瞎编</text>
+      <text class="n s" x="668" y="432">置信度 &lt; 0.7 → 转人工</text>
+      <!-- 评测表：右半截压在便签下面 -->
+      <g class="sk"><rect x="690" y="456" width="330" height="92"/><path d="M690 479H1020M690 502H1020M690 525H1020M766 456V548"/></g>
+      <text class="mt" x="696" y="472">评测集</text><text class="mt" x="696" y="495">#01 正常</text><text class="mt" x="696" y="518">#02 边界</text><text class="mt" x="696" y="541">#03 出错</text>
+      <text class="mt" x="772" y="472">v1</text><text class="mt" x="772" y="495">✓</text><text class="mt" x="772" y="518">✓</text><text class="mt" x="772" y="541">✗ 再看</text>
+
+      <!-- 底部四列 -->
+      <text class="n b" x="0" y="566" transform="rotate(-2 0 566)">目标只能人定</text>
+      <path class="dd" d="M0 578q18-6 36 0t36 0t36 0t20 0"/>
+      <text class="n s" x="4" y="602">验收标准写具体，不写"做好"</text>
+      <text class="n s" x="4" y="632">确定的走代码，</text>
+      <text class="n s" x="18" y="652">模糊的才给模型</text>
+      <text class="n" x="0" y="688" transform="rotate(-1 0 688)">边界：哪些事绝不交给 AI？</text>
+
+      <text class="n" x="290" y="566">写不出公式 → 锁枚举</text>
+      <g class="dd"><rect x="298" y="578" width="200" height="22"/><path d="M348 578v22M398 578v22M448 578v22"/></g>
+      <text class="mt" x="316" y="593">强</text><text class="mt" x="366" y="593">中</text><text class="mt" x="416" y="593">弱</text><text class="mt" x="456" y="593">无关</text>
+      <text class="n s" x="296" y="624">枚举也锁不住 → 只做参考，不进决策</text>
+      <text class="n" x="290" y="680" transform="rotate(-1 290 680)">出错了 → prompt？规则？数据？</text>
+
+      <text class="n" x="610" y="578">能回滚吗？</text>
+      <text class="n s" x="618" y="602">不能 → 只能人确认，</text><text class="n s" x="758" y="602">自动执行</text><path class="dd" d="M755 597h58"/>
+      <text class="mt" x="618" y="624">对外发 / 改数据 / 动钱</text>
+      <text class="mt" x="618" y="660">TODO 和业务对口径："异常"具体指什么</text>
+
+      <text class="n s" x="880" y="604">人工改了几次 ＞ 调用量</text>
+      <text class="n s" x="880" y="628">错误先分类：格式/链路/幻觉</text>
+      <text class="n s" x="880" y="652">过程留痕 ＞ 结果好看</text>
+
+      <!-- 宽屏两侧的边角记录（窄屏看不到也无妨） -->
+      <text class="n s" x="-150" y="300" transform="rotate(-2 -150 300)">哪个数据源不靠谱？</text>
+      <text class="n s" x="-140" y="322">→ 标出来</text>
+      <text class="n s" x="1232" y="250">单 Agent</text>
+      <text class="n s" x="1240" y="270">＞ 多 Agent</text>
+      <text class="n s" x="1232" y="310">工具越少越好</text>
+      <text class="n s" x="1232" y="390" transform="rotate(2 1232 390)">先拿 20 条</text>
+      <text class="n s" x="1240" y="410" transform="rotate(2 1240 410)">真实样本跑</text>
+      <text class="n s" x="1232" y="438">评测集 ≠ 演示集</text>
+    </svg>
+  </div>
+  <canvas class="paper" id="paper" aria-hidden="true"></canvas>
+  <div class="copy">
+    <div><span class="mono role">AI Builder · 产品<i>　/　</i>在混沌中建立秩序 · Clarity out of complexity</span>
+    <h1>好的业务判断，<br>不取决于谁在判断。</h1>
+    <p class="sub">让 AI 产品设计，从人积累的业务范式里生长出来。</p>
+    <p class="creed">在资源与不确定性之间，寻找可落地的边界。</p></div>
+
+    <aside class="stack" aria-label="业务 Agent：以范式为支点，人与 AI 的平衡">
+      <div class="card back"></div>
+      <div class="card front">
+        <span class="mono">业务 AGENT</span>
+        <svg class="mob" viewBox="0 0 300 236" aria-hidden="true">
+          <!-- 上：业务 → 范式 → AI 设计 -->
+          <rect class="node" x="6" y="10" width="76" height="32"/><text class="nt" x="44" y="31">业务</text>
+          <rect class="node k" x="112" y="10" width="76" height="32"/><text class="nt k" x="150" y="31">范式</text>
+          <rect class="node" x="218" y="10" width="76" height="32"/><text class="nt" x="256" y="31">AI 设计</text>
+          <path class="th" d="M82 26H108M104 22l4 4-4 4M188 26H214M210 22l4 4-4 4"/>
+          <!-- 从范式垂下的线，吊住支点 -->
+          <path class="th" d="M150 42V124"/>
+          <circle cx="150" cy="128" r="3.2" fill="#9c4a2f"/>
+          <!-- 下：不等臂的吊件 -->
+          <g id="swing">
+            <path class="bar" d="M38 128H200"/>
+            <path class="th" d="M38 128V168M200 128V158"/>
+            <path class="hu" d="M38 168c7-1 11 6 10 12s-7 10-13 9-8-7-7-12 4-9 10-9z"/>
+            <g class="ai">
+              <rect x="180" y="158" width="11" height="11"/><rect x="194.5" y="158" width="11" height="11"/><rect x="209" y="158" width="11" height="11"/>
+              <rect x="180" y="172.5" width="11" height="11"/><rect x="194.5" y="172.5" width="11" height="11"/><rect x="209" y="172.5" width="11" height="11"/>
+              <rect x="180" y="187" width="11" height="11"/><rect x="194.5" y="187" width="11" height="11"/><rect x="209" y="187" width="11" height="11"/>
+            </g>
+            <text class="lbl h" x="38" y="208">人</text>
+            <text class="lbl" x="200" y="214">AI</text>
+          </g>
+        </svg>
+        <span class="mono note">支点是范式<br>人的分量很小，撬动的 AI 很大</span>
+      </div>
+    </aside>
+  </div>
+  <span class="cue mono"><span class="c-m">移动光标</span><span class="c-t">手指划过</span>，擦亮纸面</span>
+  <span class="dn mono" id="dn" aria-hidden="true"><span>向下</span><i></i></span>
+</section>
+
+<section class="blk" id="principles">
+  <div class="sh"><h2>理念<span class="en">Beliefs</span></h2><svg class="wv" viewBox="0 0 120 10" aria-hidden="true"><path d="M2 6q7-5 14 0t14 0t14 0t14 0t14 0t14 0t14 0t14 0"/></svg></div>
+
+  <div class="pr">
+    <div class="tx"><div class="hd"><span class="no mono">一</span><h3>语言可以对世界编码，业务本在其中。</h3></div><p>业务也是一种可以被编码的现实，它曾经藏在老手的习惯、经验里。去抽象、解析、定义，让 AI 读懂业务。</p></div>
+    <figure class="art" id="a1">
+      <svg viewBox="0 0 240 160" aria-hidden="true">
+        <g class="fr on"><!-- 岩画 -->
+          <path class="s" d="M40 40v18M46 40v18M52 40v18M58 40v18M35 53l28-8"/>
+          <circle class="s" cx="190" cy="44" r="10"/><path class="s" d="M190 28v-6M190 60v6M174 44h-6M206 44h6M179 33l-4-4M201 55l4 4M201 33l4-4M179 55l-4 4"/>
+          <path class="s" d="M70 95c10-10 50-10 65-3 5 3 5 8 0 10-15 4-50 4-63-1z"/>
+          <path class="s" d="M80 102l-4 23M90 104l2 21M122 104l-2 21M132 101l4 23M135 94l15-16 10 2-4 6-8 2M150 78l-4-16M147 68l-7-8M152 79l8-15M156 71l9-5"/>
+          <path class="m" d="M30 140c40-6 140-6 180 0" stroke-dasharray="2 4"/>
+        </g>
+        <g class="fr"><!-- 甲骨 -->
+          <path class="s" d="M120 18c45 0 70 33 70 63 0 35-30 57-70 57s-70-22-70-57c0-30 25-63 70-63z"/>
+          <path class="m" d="M120 18v120"/>
+          <path class="s" d="M92 46v20m0-12l8-5M148 46v20m0-12l-8-5M86 92v20m0-12l8-5M154 92v20m0-12l-8-5"/>
+          <path class="m" d="M104 52h6M104 58h4M134 98h6M132 104h4M100 104l5 3M138 54l-5 3"/>
+        </g>
+        <g class="fr"><!-- 简牍 -->
+          <rect class="s" x="58" y="22" width="16" height="116" rx="2"/><rect class="s" x="82" y="22" width="16" height="116" rx="2"/><rect class="s" x="106" y="22" width="16" height="116" rx="2"/><rect class="s" x="130" y="22" width="16" height="116" rx="2"/><rect class="s" x="154" y="22" width="16" height="116" rx="2"/>
+          <path class="m" d="M62 34h8M62 42h8M62 50h6M62 70h8M62 78h8M86 34h8M86 44h6M86 64h8M86 72h8M86 92h8M110 34h8M110 42h8M110 50h8M110 84h6M134 34h8M134 52h8M134 60h8M134 96h8M158 34h8M158 42h6M158 74h8"/>
+          <path class="m" d="M48 58c40 3 100 3 132 0M48 112c40 3 100 3 132 0"/>
+        </g>
+        <g class="fr"><!-- 活字 -->
+          <g class="s">
+            <rect x="52" y="30" width="22" height="22"/><rect x="80" y="30" width="22" height="22"/><rect x="108" y="30" width="22" height="22"/><rect x="136" y="30" width="22" height="22"/><rect x="164" y="30" width="22" height="22"/>
+            <rect x="52" y="58" width="22" height="22"/><rect x="80" y="58" width="22" height="22"/><rect x="108" y="58" width="22" height="22"/><rect x="136" y="58" width="22" height="22"/><rect x="164" y="58" width="22" height="22"/>
+            <rect x="52" y="86" width="22" height="22"/><rect x="80" y="86" width="22" height="22"/><rect x="108" y="86" width="22" height="22"/><rect x="136" y="86" width="22" height="22"/><rect x="164" y="86" width="22" height="22"/>
+          </g>
+          <path class="m" d="M57 41h12M63 35v12M85 37h12M85 45h12M113 41h12M141 35l12 12M153 35l-12 12M175 35v12M57 63h12M57 75h12M63 63v12M91 63v12M85 69h12M113 63h12M119 63v12M141 69h12M169 63l12 12M57 97h12M85 91h12M85 103h12M119 91v12M113 97h12M141 91h12M147 91v12M169 97h12M175 91v12"/>
+          <path class="m" d="M52 124h134" stroke-dasharray="2 4"/>
+        </g>
+        <g class="fr"><!-- 代码 -->
+          <rect class="m" x="36" y="28" width="168" height="104"/><path class="m" d="M36 42h168"/>
+          <circle cx="44" cy="35" r="2" fill="#9c4a2f"/><circle cx="51" cy="35" r="2" fill="#6c6c66"/><circle cx="58" cy="35" r="2" fill="#6c6c66"/>
+          <text class="code" x="48" y="66">world = {</text>
+          <text class="code" x="62" y="86"><tspan class="k">"世界"</tspan>: <tspan class="k">…</tspan></text>
+          <text class="code" x="48" y="106">}</text>
+          <rect class="blink" x="58" y="97" width="7" height="12" fill="#9c4a2f"/>
+        </g>
+      </svg>
+      <figcaption class="mono cap"><span class="on">岩画</span> · <span>甲骨</span> · <span>简牍</span> · <span>活字</span> · <span>代码</span></figcaption>
+    </figure>
+  </div>
+
+  <div class="pr">
+    <div class="tx"><div class="hd"><span class="no mono">二</span><h3>范式站在现实之上，是 AI 设计的底层。</h3></div><p>从穷举现实的不确定性往上走，提炼范式，产品应从业务，而不是从模型能力出发去找场景。</p></div>
+    <figure class="art" id="a2">
+      <svg viewBox="0 0 240 160" aria-hidden="true">
+        <path class="plane" d="M50 116H190L214 148H26Z"/>
+        <path class="shadow" id="shd"/>
+        <path class="ray" id="ry"/>
+        <path class="s" id="cube"/>
+        <text class="lv" x="0" y="44">范式</text><text class="lv" x="0" y="140">现实</text>
+      </svg>
+      <figcaption class="mono">现实千差万别，是同一个结构投下的影子</figcaption>
+    </figure>
+  </div>
+
+  <div class="pr">
+    <div class="tx"><div class="hd"><span class="no mono">三</span><h3>人定义目标与结果，AI 承载过程。</h3></div><p>技术可以沉淀人的智慧奇点，也应能平抑人的混沌与摇摆，这是我认为更好的人机协作。</p></div>
+    <figure class="art" id="a3">
+      <svg viewBox="0 0 240 160" aria-hidden="true">
+        <path class="hand" pathLength="1" d="M40 118C45 111 52 119 59 112S68 102 76 107S84 98 93 101S101 89 110 94S118 85 127 86S133 76 143 81S151 72 158 74S165 63 174 68S183 61 189 64S195 60 197 61"/>
+        <g transform="translate(40 118) rotate(-21.8)"><g class="ruler">
+          <rect class="rbody" x="-16" y="2" width="206" height="16"/>
+          <path class="tick" d="M-8 2v4M2 2v4M12 2v7M22 2v4M32 2v4M42 2v4M52 2v7M62 2v4M72 2v4M82 2v4M92 2v7M102 2v4M112 2v4M122 2v4M132 2v7M142 2v4M152 2v4M162 2v4M172 2v7M182 2v4"/>
+        </g></g>
+        <path class="straight" pathLength="1" d="M40 118L200 54"/>
+        <g class="pts"><circle class="pt3" cx="40" cy="118" r="3.4"/><circle class="pt3" cx="200" cy="54" r="3.4"/>
+          <text class="lv k" x="22" y="140">起点</text><text class="lv k" x="190" y="40">目标</text></g>
+      </svg>
+      <figcaption class="mono">两点由人来定 · 中间交给工具</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="blk" id="work"><div class="sh"><h2>项目<span class="en">Selected work</span></h2><svg class="wv" viewBox="0 0 120 10" aria-hidden="true"><path d="M2 6q7-5 14 0t14 0t14 0t14 0t14 0t14 0t14 0t14 0"/></svg></div><div id="pl"><noscript><ul><li><a href="case-strategy.html">事件策略 Agent</a></li><li><a href="case-scopeguard.html">知止（ScopeGuard） · PM 工作助手</a></li></ul></noscript></div></section>
+
+
+<footer id="contact"><div class="fin">
+  <div class="sh"><h2>联系<span class="en">Contact</span></h2><svg class="wv" viewBox="0 0 120 10" aria-hidden="true"><path d="M2 6q7-5 14 0t14 0t14 0t14 0t14 0t14 0t14 0t14 0"/></svg></div>
+  <p class="end">探索欲是这个时代的钥匙，不困于旧，向未知处。</p>
+  <div class="links mono">
+    <span>邮箱 · <button type="button" class="cp" data-copy="lin270085@gmail.com">lin270085@gmail.com<i>点击复制</i></button></span>
+    <span class="wx" id="wx" tabindex="0">微信 · 扫码<span class="qr"><img src="wechat.png" alt="微信二维码" onerror="document.getElementById('wx').classList.add('hide')"></span></span>
+    <span>GitHub · <a href="https://github.com/Linqy-Leo" target="_blank" rel="noopener">Linqy-Leo</a></span>
+  </div>
+</div></footer>
+
+<script>
+(function(){
+var D={
+strategy:{t:'事件策略 Agent',url:'case-strategy.html',tg:['投研市场','事件驱动','业务模型','Agent'],q:'一个事件、信息、数据，在业务逻辑里是噪音，还是预期差机会？',s:'面向投研事件驱动场景，LLM 没有一致性业务逻辑，易幻觉、漂移。通过业务范式建模，利用状态机、脚本校对、人机分工，构建业务 Agent 工作流，自动跟踪核验事件，边界判断人工兜底。',f:['事件扫描','关联标的','业务信号','观察期','证伪 / 兑现','待人工判定']},
+scopeguard:{t:'知止（ScopeGuard） · PM 工作助手',url:'case-scopeguard.html',tg:['产品判断','需求拆解','评测先行','AI 工作流'],q:'当 AI 什么都能做，谁来判断到底该不该做？',s:'面向产品需求分析场景，以“让设计回归问题、决策先于方案”的理念，将业务判断方法转为可复用的 AI 工作流，帮助 PM 思考业务、分析需求，最终给出“做/不做与走哪条路”的判断依据，避免在错误形态上过度投入。',f:['需求表达','事实澄清','形态分级','终止/移交','评测先行','方案','独立评审']},
+content:{t:'内容创作 AI 工作流',wait:true,tg:['内容创作','AI 工作流','人机协同'],q:'自媒体创作的灵感，能不能拆成一套可执行的工作流？',s:'面向内容创作场景，将个人创作者从热点发现、话题判断到内容生产的创作过程结构化，把分散在过程中的判断构建成人机协作链路：AI 负责检索、整理和生成，创作者把关选题方向、内容裁定与最终质量。',f:['热点检索','话题拆解','大纲规划','脚本输出','人工复核','内容制作与输出']},
+saas:{t:'TikTok 生态品牌洞察与数据工具',wait:true,tg:['出海营销','数据 SaaS','0-1 建设','需求定义'],q:'从单客定制洞察，到类目数据 SaaS：用最低成本切入新市场',s:'面向品牌电商营销场景，在交付周期紧张、业务资源受限的约束下，不盲目选择高成本方案，优先进行客户问题重定义并完成交付，再将共性能力抽象为类目数据 SaaS，低成本推动市场切入。',f:['理解需求','定义问题','价值判断','方案构建','成本平衡','沉淀 SaaS']}
+};
+var L=['strategy','scopeguard','content','saas'],$=function(i){return document.getElementById(i)},rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- 项目列表与案例路由 ---------- */
+(function(){var ids=['hero','principles','work','contact'],ls={};document.querySelectorAll('.nav nav a').forEach(function(a){ls[a.getAttribute('href').slice(1)]=a});var tk=0;function spy(){tk=0;var y=innerHeight*.38,act=null;ids.forEach(function(id){var e=document.getElementById(id);if(!e)return;var r=e.getBoundingClientRect();if(r.top<=y&&r.bottom>y)act=id});if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)act='contact';ids.forEach(function(id){var a=ls[id];if(!a)return;var on=id===act;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')})}addEventListener('scroll',function(){if(!tk)tk=requestAnimationFrame(spy)},{passive:true});addEventListener('resize',spy);addEventListener('hashchange',spy);spy()})();
+(function(){var d=document.getElementById('dn');if(!d)return;function f(){d.classList.toggle('gone',scrollY>60)}addEventListener('scroll',f,{passive:true});f()})();
+$('pl').innerHTML=L.map(function(k,i){var d=D[k],ok=d.f||d.url||d.wait;return "<article class='pj"+(ok?" k":"")+(d.wait?" w":"")+"' data-k='"+k+"'><div><span class='mono'>0"+(i+1)+(d.old?" · 此前":"")+"</span><h3>"+d.t+"</h3><div class='chips mono'>"+d.tg.map(function(x){return "<span>"+x+"</span>"}).join("")+"</div></div><div>"+(d.q?"<p class='tn'>"+d.q+"</p>":"")+"<p class='ds'>"+d.s+"</p>"+(d.f?"<div class='mf mono'>"+d.f.map(function(x){return "<span>"+x+"</span>"}).join("")+"</div>":"")+(ok?"<span class='go mono'>"+(d.wait?"添加中":"查看案例")+"</span>":"")+"</div></article>"}).join("");
+function toast(m){var t=$('toast');t.textContent=m||'添加中';t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove('on')},1800)}
+document.addEventListener('click',function(e){var b=e.target.closest('.cp');if(!b)return;var v=b.getAttribute('data-copy');function ok(){toast('邮箱已复制')}function fb(){var x=document.createElement('textarea');x.value=v;x.style.position='fixed';x.style.opacity='0';document.body.appendChild(x);x.select();try{document.execCommand('copy');ok()}catch(_){toast('复制失败，请手动复制')}document.body.removeChild(x)}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(v).then(ok,fb)}else fb()});
+$('pl').onclick=function(e){var a=e.target.closest('.pj.k');if(!a)return;var d=D[a.dataset.k];if(d.wait){toast();return}if(d.url)location.href=d.url;else location.hash=a.dataset.k};
+function route(){var k=location.hash.slice(1),d=D[k];if(d&&d.url){location.replace(d.url);return}var e=k&&$(k);if(e)e.scrollIntoView();navS()}
+function navS(){$('nav').classList.toggle('solid',scrollY>40)}
+addEventListener('scroll',navS,{passive:true});
+addEventListener('hashchange',route);route();
+
+/* ---------- 首屏：纸面擦亮（像水一样流动，光标静止时也继续流） ---------- */
+var h=$('hero'),cv=$('paper'),cx=cv.getContext('2d'),W=0,H=0,BG='#f7f7f5';
+var E=0;
+var DPR=1,lt=null;
+function size(){var d=Math.min(window.devicePixelRatio||1,2);DPR=d;W=h.offsetWidth;H=h.offsetHeight;cv.width=Math.round((W+2*E)*d);cv.height=Math.round((H+2*E)*d);cx.setTransform(d,0,0,d,E*d,E*d)}
+var hov=false,T=[0,0],t0=null,s=rm?1:9,P=null,heroOn=true,
+F=[.16,.11,.07],   /* 跟随速度：越小越拖后 → 形成拖尾 */
+R=[150,124,100];        /* 每个水团的半径 */
+addEventListener('pointermove',function(e){var r=h.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;hov=x>=0&&y>=0&&x<=r.width&&y<=r.height;if(hov)T=[x,y]});
+document.documentElement.addEventListener('pointerleave',function(){hov=false});
+new IntersectionObserver(function(es){heroOn=es[0].isIntersecting}).observe(h);
+cv.addEventListener('contextrestored',function(){W=0});cv.addEventListener('contextlost',function(e){e.preventDefault()});
+function blob(x,y,r,t,k){
+  var g=cx.createRadialGradient(x,y,0,x,y,r*1.2);
+  g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.55,'rgba(0,0,0,1)');g.addColorStop(1,'rgba(0,0,0,0)');
+  cx.fillStyle=g;cx.beginPath();
+  for(var a=0;a<=120;a++){var th=a/120*6.2832,
+    rr=r*(1+.15*Math.sin(3*th+t*.0012+k)+.08*Math.sin(5*th-t*.0019+k*1.7)+.05*Math.sin(9*th+t*.0031+k*.6)+.025*Math.sin(17*th-t*.0042+k*2.3));
+    var px=x+Math.cos(th)*rr,py=y+Math.sin(th)*rr;if(a)cx.lineTo(px,py);else cx.moveTo(px,py)}
+  cx.closePath();cx.fill()}
+/* 闲置游走：骨架「判断」→ 交给人？ → 能写成规则吗 → 定目标 → 目标只能人定 → 锁枚举 → 能回滚吗（底稿坐标 1200×700） */
+var skv=document.querySelector('.under svg'),WP=[[600,92],[705,240],[505,190],[95,112],[70,590],[390,595],[690,610]],wt0=0,WC=null;
+function wpts(){if(WC&&WC[0]===W&&WC[1]===H)return WC[2];var b=skv.getBoundingClientRect(),hr=h.getBoundingClientRect(),sc=Math.min(b.width/1200,b.height/700),
+  ox=b.left-hr.left+(b.width-1200*sc)/2,oy=b.top-hr.top+(b.height-700*sc)/2;
+  WC=[W,H,WP.map(function(p){return [ox+p[0]*sc,oy+p[1]*sc]})];return WC[2]}
+function idleT(t){if(!wt0)wt0=t;var Q=wpts(),n=Q.length,D=4600,k=Math.floor((t-wt0)/D)%n,f=(t-wt0)%D/D,e=f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2,A=Q[k],B=Q[(k+1)%n];
+  return [A[0]+(B[0]-A[0])*e+Math.sin(t/1700)*18,A[1]+(B[1]-A[1])*e+Math.cos(t/2100)*14]}
+function frame(t){
+  if(!rm)requestAnimationFrame(frame);
+  if(!heroOn||!h.offsetWidth)return;
+  if(h.offsetWidth!==W||h.offsetHeight!==H||Math.min(window.devicePixelRatio||1,2)!==DPR||cv.width!==Math.round((W+2*E)*DPR))size();
+  cx.setTransform(DPR,0,0,DPR,E*DPR,E*DPR);  /* 每帧重设：画布状态被浏览器重置时不会缩到左上角 */
+  var dt=lt===null?16.7:Math.min(t-lt,100);lt=t;var k=dt/16.7;  /* 按时间而非帧数推进，60Hz / 120Hz 节奏一致 */
+  if(t0===null)t0=t;
+  if(!hov)T=idleT(t);
+  if(!P){P=[];for(var i=0;i<3;i++)P.push(T.slice())}
+  if(!rm&&t-t0>1500)s+=(1-s)*(1-Math.pow(1-.045,k));
+  cx.globalCompositeOperation='source-over';cx.clearRect(-E,-E,W+2*E,H+2*E);cx.fillStyle=BG;cx.fillRect(-E,-E,W+2*E,H+2*E);
+  cx.globalCompositeOperation='destination-out';
+  for(var i=0;i<3;i++){
+    var fk=1-Math.pow(1-F[i],k);P[i][0]+=(T[0]-P[i][0])*fk;P[i][1]+=(T[1]-P[i][1])*fk;
+    var ox=Math.sin(t*.0009+i*1.9)*R[i]*.2,oy=Math.cos(t*.0011+i*2.3)*R[i]*.2;  /* 静止时的自流动 */
+    blob(P[i][0]+ox,P[i][1]+oy,R[i]*s,t,i*1.3)}
+}
+requestAnimationFrame(frame);
+
+/* ---------- 便签吊件：常态轻摆 + 开场与悬停时被"推"一下 ---------- */
+var sw=$('swing'),kA=0,kT=0;
+function kick(a){kA=a;kT=performance.now()}
+if(!rm){setTimeout(function(){kick(14)},1700);
+  document.querySelector('.stack').addEventListener('pointerenter',function(){kick(9)});
+  (function sp(t){requestAnimationFrame(sp);if(!heroOn)return;var d=t-kT,
+    a=3.2*Math.sin(t/1250)+(kA?kA*Math.exp(-d/1100)*Math.sin(d/210):0);
+    sw.setAttribute('transform','rotate('+a.toFixed(2)+' 150 128)')})(0);}
+
+/* ---------- 原则区：进入视口才播放 ---------- */
+var io=new IntersectionObserver(function(es){es.forEach(function(e){e.target.classList.toggle('vis',e.isIntersecting)})},{threshold:.3});
+document.querySelectorAll('.art').forEach(function(a){io.observe(a)});
+
+/* 一：岩画 → 甲骨 → 简牍 → 活字 → 代码 */
+var a1=$('a1'),fr=a1.querySelectorAll('.fr'),cp=a1.querySelectorAll('.cap span'),n=0;
+if(!rm)setInterval(function(){if(!a1.classList.contains('vis'))return;
+  fr[n].classList.remove('on');cp[n].classList.remove('on');n=(n+1)%fr.length;fr[n].classList.add('on');cp[n].classList.add('on')},2600);
+
+/* 二：一个立方体（范式）在转，地上的影子（现实）一直在变 */
+var i,cb=$('cube'),sd=$('shd'),ry=$('ry'),VV=[],EE=[],S3=17,a2=$('a2');
+for(i=0;i<8;i++)VV.push([i&1?1:-1,i&2?1:-1,i&4?1:-1]);
+for(i=0;i<8;i++)for(var bb=1;bb<8;bb*=2)if(!(i&bb))EE.push([i,i|bb]);
+function hull(p){p=p.slice().sort(function(u,v){return u[0]-v[0]||u[1]-v[1]});
+  function cr(o,u,v){return (u[0]-o[0])*(v[1]-o[1])-(u[1]-o[1])*(v[0]-o[0])}
+  var lo=[],up=[],k;for(k=0;k<p.length;k++){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],p[k])<=0)lo.pop();lo.push(p[k])}
+  for(k=p.length-1;k>=0;k--){while(up.length>1&&cr(up[up.length-2],up[up.length-1],p[k])<=0)up.pop();up.push(p[k])}
+  lo.pop();up.pop();return lo.concat(up)}
+function f1(p){return p[0].toFixed(1)+' '+p[1].toFixed(1)}
+function cube(t){var A=t*.0004,B=.7+.5*Math.sin(t*.00027),C=.4*Math.sin(t*.00019),
+  ca=Math.cos(A),sa=Math.sin(A),cB=Math.cos(B),sB=Math.sin(B),cc=Math.cos(C),sc=Math.sin(C);
+  var P=VV.map(function(v){var x=v[0],y=v[1],z=v[2],q;
+    q=x*cc-y*sc;y=x*sc+y*cc;x=q; q=x*ca+z*sa;z=-x*sa+z*ca;x=q; q=y*cB-z*sB;z=y*sB+z*cB;y=q;
+    return [x*S3,y*S3,z*S3]});
+  var Cs=P.map(function(p){return [120+p[0],46-p[1]+p[2]*.22]}),G=P.map(function(p){return [120+p[0]*1.25,132+p[2]*.42]});
+  cb.setAttribute('d',EE.map(function(e){return 'M'+f1(Cs[e[0]])+'L'+f1(Cs[e[1]])}).join(''));
+  sd.setAttribute('d','M'+hull(G).map(f1).join('L')+'Z');
+  var lo=0,hi=0;for(var k=1;k<8;k++){if(P[k][0]<P[lo][0])lo=k;if(P[k][0]>P[hi][0])hi=k}
+  ry.setAttribute('d','M'+f1(Cs[lo])+'L'+f1(G[lo])+'M'+f1(Cs[hi])+'L'+f1(G[hi]))}
+cube(4000);
+if(!rm)(function lp(t){requestAnimationFrame(lp);if(a2.classList.contains('vis'))cube(4000+t)})(0);
+
+/* ---------- 微信：电脑悬停显示二维码，手机点按显示（微信内可长按识别） ---------- */
+var wx=$('wx');wx.addEventListener('click',function(e){e.stopPropagation();wx.classList.toggle('open')});
+document.addEventListener('click',function(){wx.classList.remove('open')});
+})();
+</script>
+<div id="toast" class="toast" role="status">添加中</div>
+</body>
+</html>

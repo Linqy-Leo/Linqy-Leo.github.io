@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>知止（ScopeGuard）· PM 工作助手 · 林秋岳</title>
+<meta name="description" content="知止（ScopeGuard）：先辨真问题，再判该不该上 AI，评测先于设计。一个在 Claude Code 里运行的产品工作助理。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="知止（ScopeGuard）· PM 工作助手 · 林秋岳">
+<meta property="og:description" content="知止（ScopeGuard）：先辨真问题，再判该不该上 AI，评测先于设计。一个在 Claude Code 里运行的产品工作助理。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='6' fill='%239c4a2f'/%3E%3Ctext x='32' y='45' font-size='38' text-anchor='middle' fill='%23f7f7f5' font-family='serif'%3E林%3C/text%3E%3C/svg%3E">
+<style>
+@font-face{font-family:"SiteSerif";src:url("fonts/serif-400.woff") format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:"SiteSerif";src:url("fonts/serif-700.woff") format("woff");font-weight:600 700;font-display:swap}
+:root{--bg:#f7f7f5;--under:#ecebe6;--card:#fcfcfa;--ink:#1a1a18;--muted:#6c6c66;--line:rgba(26,26,24,.13);--accent:#9c4a2f;--pad:clamp(1.2rem,5vw,4rem);--serif:"SiteSerif","Songti SC","STSong","Noto Serif SC",serif;--mono:ui-monospace,"SFMono-Regular",Consolas,Menlo,"SiteSerif",monospace;--hand:"Kaiti SC","STKaiti","KaiTi","楷体","SiteSerif",serif;color-scheme:light}
+*{box-sizing:border-box}
+html{scroll-padding-top:4.5rem}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--serif);line-height:1.8;-webkit-font-smoothing:antialiased}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.22;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .45 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+a{color:inherit;text-decoration:none}
+.mono{font-family:var(--mono);font-size:.78rem;letter-spacing:.08em;color:var(--muted)}
+.tag{color:var(--accent)}
+/* 顶栏（与主页一致） */
+.nav{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;justify-content:space-between;align-items:center;padding:.9rem calc(max(0px,(100% - 78rem)/2) + var(--pad));background:rgba(247,247,245,.9);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav nav{display:flex;gap:1.8rem}
+.nav a:hover{color:var(--accent)}
+.nav .me{color:var(--ink);letter-spacing:.2em}
+.nav nav a{position:relative}.nav nav a.on{color:var(--accent)}.nav nav a.on::after{content:"";position:absolute;left:50%;bottom:-.55rem;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--accent)}
+.wrap{max-width:68rem;margin:0 auto;padding:5.8rem var(--pad) 2rem}
+h1{font-weight:600;font-size:clamp(1.8rem,4.2vw,3rem);line-height:1.4;margin:1.2rem 0 .6rem;max-width:52rem}
+.sub{color:var(--muted);margin:0}
+.stamp{display:inline-block;border:1px solid var(--accent);color:var(--accent);font-family:var(--mono);font-size:.7rem;letter-spacing:.1em;padding:.05rem .55rem;transform:rotate(-2deg);margin-left:.7rem;vertical-align:middle}
+/* 手写批注与手绘强调 */
+.hn{font-family:var(--hand);color:var(--accent);font-size:1.02rem;line-height:1.55;transform:rotate(-1.2deg)}
+.hn.s{font-size:.92rem}
+.hn.r{transform:rotate(1.4deg)}
+.hn del{text-decoration-color:var(--accent);opacity:.7}
+.rp{display:inline-block;padding:.05rem .65rem;margin:0 -.15rem;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40' preserveAspectRatio='none'><path d='M8 6C30 -1 78 0 94 10c8 8 -2 26 -30 29C38 42 8 38 3 24 0 14 12 8 40 4' fill='none' stroke='%239c4a2f' stroke-width='1.6' stroke-linecap='round' vector-effect='non-scaling-stroke'/></svg>") center/100% 100% no-repeat}
+.ul{background:linear-gradient(transparent 80%,rgba(156,74,47,.5) 80% 87%,transparent 87%)}
+.tape{position:relative}
+.tape::before{content:"";position:absolute;top:-.8rem;left:2rem;width:4.6rem;height:1.4rem;background:rgba(156,74,47,.2);transform:rotate(-2deg);z-index:1}
+/* 每节：正文 | 页边批注 */
+.cs{display:grid;grid-template-columns:minmax(0,1fr) 12.5rem;gap:1rem 3rem;border-top:1px solid var(--line);padding:2.4rem 0 2.6rem}
+.cs>h2{grid-column:1/-1;margin:0 0 .4rem;font-weight:400}
+.cs.w{grid-template-columns:1fr}
+.q{font-weight:600;font-size:clamp(1.15rem,2.4vw,1.55rem);line-height:1.55;margin:0 0 .8rem}
+.body p{color:var(--ink);margin:.4rem 0;max-width:44rem}
+.side{display:flex;flex-direction:column;gap:1.8rem;padding-top:.4rem}
+.cs{position:relative}
+.side.pin{display:block;position:relative;padding:0}
+.side.pin .hn{position:absolute;left:0;width:100%}
+.side.pin .hn::before{content:"";position:absolute;left:-2.2rem;top:.75em;width:1.5rem;border-top:1px dashed rgba(156,74,47,.45)}
+/* 对比表 / 评测表 */
+.mg{border-collapse:collapse;width:100%;margin:1.2rem 0;font-size:.95rem}
+.mg th,.mg td{border:1px dashed rgba(26,26,24,.35);padding:.5rem .8rem;text-align:left;font-weight:400;vertical-align:top}
+.mg th{font-family:var(--mono);font-size:.78rem;color:var(--muted)}
+.mg td:first-child{font-family:var(--mono);font-size:.8rem;color:var(--muted);white-space:nowrap}
+/* 范式图 */
+.fig{border:1px solid var(--line);background:var(--card);padding:.8rem;margin-top:1.2rem}
+.fig svg{width:100%;height:auto;display:block}
+.fig svg text{stroke:none}
+.fig svg text{font-family:var(--serif);font-size:13px;fill:var(--ink)}
+.fig svg .m{font-family:var(--mono);font-size:10.5px;fill:var(--muted)}
+.fig svg .a{fill:var(--accent);font-family:var(--hand);font-size:13px}
+.cap{font-family:var(--mono);font-size:.74rem;color:var(--muted);margin:.4rem 0 0}
+/* 走查：竖向链路 */
+/* 三次倒推：贴胶带的卡 */
+.rv{margin:1.4rem 0 .4rem;border:1px solid var(--line);background:var(--card);padding:.6rem 1.3rem;box-shadow:0 22px 44px -30px rgba(26,26,24,.4)}
+.rv>div{display:grid;grid-template-columns:5.5rem 1fr;gap:.2rem 1rem;padding:.9rem 0;border-bottom:1px dashed var(--line)}
+.rv>div:last-child{border-bottom:0}
+.rv b{font-weight:600}
+.rv .pb{color:var(--muted)}
+/* 设计判断 */
+/* 产品设计：线框 + 高保真 */
+/* 高保真图位：把图片按文件名放进 assets/scopeguard/ 即可替换占位 */
+.shots{display:grid;grid-template-columns:minmax(0,46rem);gap:1.4rem;margin-top:1.4rem}
+.shot{margin:0;border:1px solid var(--line);background:var(--card);box-shadow:0 26px 50px -34px rgba(26,26,24,.45)}
+.shot .bar{display:flex;gap:.35rem;align-items:center;padding:.45rem .7rem;border-bottom:1px solid var(--line);background:var(--under)}
+.shot .bar i{width:7px;height:7px;border-radius:50%;background:rgba(26,26,24,.2)}
+.shot .bar i:first-child{background:var(--accent)}
+.shot img{display:block;width:100%;height:auto;aspect-ratio:1664/770;object-fit:cover;object-position:top}
+.shot.empty img{display:none}
+.shot.empty .ph{display:flex}
+.ph{display:none;flex-direction:column;align-items:center;justify-content:center;gap:.4rem;aspect-ratio:16/10;margin:.8rem;border:1px dashed rgba(26,26,24,.3);background:repeating-linear-gradient(135deg,transparent 0 9px,rgba(26,26,24,.035) 9px 10px);text-align:center;padding:1rem}
+.shot .ph{aspect-ratio:auto;min-height:22rem}
+.shot figcaption{padding:.5rem .8rem .7rem;font-family:var(--mono);font-size:.74rem;color:var(--muted);border-top:1px solid var(--line)}
+/* 评测链路 */
+.ev{margin:1rem 0;padding:0;list-style:none}
+.ev li{display:grid;grid-template-columns:4.5rem 1fr;gap:1rem;padding:.5rem 0;border-top:1px dashed rgba(26,26,24,.3);color:var(--muted)}
+.ev li b{color:var(--ink);font-weight:600;font-family:var(--mono);font-size:.8rem}
+/* 人机协同 */
+.pn{display:grid;grid-template-columns:1fr 1fr;gap:1rem;border-top:1px solid var(--line);padding:2rem 0 0;margin-top:1rem}
+.pn>*{display:flex;flex-direction:column;gap:.4rem}
+.pn .nx{text-align:right;align-items:flex-end}
+.pn b{font-weight:600;font-size:clamp(1.1rem,2.2vw,1.5rem)}
+.pn a b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.28em;text-decoration-color:var(--line)}
+.pn a:hover b,.pn a:hover .mono{color:var(--accent)}
+.pn a:hover b{text-decoration-color:var(--accent)}
+.lb2 em{font-style:normal;margin-left:.5rem;padding:.05rem .4rem;border:1px solid var(--accent);color:var(--accent);font-size:.68rem;letter-spacing:.04em}
+/* 联系（与主页一致） */
+footer{padding:0 var(--pad);max-width:78rem;margin:3rem auto 0}
+.fin{border-top:1px solid var(--line);padding:5rem 0 4rem}
+.sh{margin:0 0 3.2rem}
+.sh h2{display:flex;align-items:baseline;gap:1.1rem;margin:0;font-family:var(--serif);font-weight:400;font-size:clamp(1.35rem,2.2vw,1.7rem);letter-spacing:.32em;color:var(--ink);line-height:1.3}
+.sh h2 .en{font-family:var(--mono);font-size:.72rem;letter-spacing:.16em;color:var(--muted);text-transform:uppercase}
+.sh .wv{display:block;width:6.5rem;height:10px;margin:.5rem 0 0;overflow:visible}
+.sh .wv path{fill:none;stroke:var(--accent);stroke-width:1.3;stroke-linecap:round}
+.end{font-size:clamp(1.4rem,2.8vw,2.1rem);font-weight:600;line-height:1.6;margin:0 0 2.6rem;letter-spacing:.03em;max-width:40rem}
+.links{display:flex;flex-wrap:wrap;gap:.6rem 2rem}
+.links a:hover,.wx:hover{color:var(--accent)}
+.wx{position:relative;cursor:pointer}
+.qr{position:absolute;bottom:calc(100% + .8rem);left:50%;transform:translateX(-50%) translateY(4px);background:var(--card);border:1px solid var(--line);padding:.6rem;box-shadow:0 18px 36px -20px rgba(26,26,24,.45);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:10}
+.qr img{display:block;width:9rem;height:auto}
+.wx:hover .qr,.wx.open .qr{opacity:1;transform:translateX(-50%)}
+.hide{display:none!important}
+@media(max-width:860px){
+  .cs{grid-template-columns:1fr}
+  .side{flex-direction:row;flex-wrap:wrap;gap:.6rem 1.6rem;padding-top:.4rem}
+  .shots{grid-template-columns:1fr}
+  .shot .ph{min-height:12rem;aspect-ratio:16/10}
+  .rv>div{grid-template-columns:1fr}
+  .mg{font-size:.85rem}
+  .mg td:first-child{white-space:normal}
+}
+.meta{display:flex;flex-wrap:wrap;gap:.2rem 1.8rem;margin:1rem 0 0}
+.rv i{font-style:normal;font-family:var(--mono);font-size:.72rem;color:var(--muted);margin-right:.5rem}
+.note{color:var(--muted);font-size:.9rem;margin:.8rem 0 0}
+.links .cp{color:inherit;border-bottom:1px solid currentColor;font:inherit;background:none;border-top:0;border-left:0;border-right:0;padding:0;cursor:pointer}
+.links .cp i{font-style:normal;opacity:.6;margin-left:.4rem}
+.toast{position:fixed;left:50%;bottom:2rem;transform:translateX(-50%);background:var(--ink);color:#f7f7f5;padding:.6rem 1.4rem;border-radius:.4rem;font-size:.9rem;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.hn.mk{font-family:var(--mono);color:var(--muted);font-size:.74rem;line-height:1.6;transform:none;border:1px solid var(--line);background:var(--card);padding:.35rem .6rem}
+.hn.mk b{display:block;color:var(--ink);font-weight:600;letter-spacing:.03em}
+.hn.mk::before{border-top-color:var(--line)}
+.dm{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;margin:1.4rem 0 0}
+.dc{border:1px solid var(--line);background:var(--card);padding:1.1rem 1.2rem;display:flex;flex-direction:column;gap:.9rem}
+.dc h4{margin:0;font-weight:600;font-size:1.02rem}
+.dc .lb2{display:block;margin-bottom:.35rem;font-family:var(--mono);font-size:.72rem;letter-spacing:.06em;color:var(--muted)}
+.dc blockquote{margin:0;padding-left:.9rem;border-left:2px solid var(--line)}
+.dc ul{margin:0;padding-left:1.1rem}
+.chips2{display:flex;flex-wrap:wrap;gap:.35rem}
+.cp2{font-family:var(--mono);font-size:.72rem;border:1px solid var(--line);padding:.1rem .5rem}
+.cp2.r2{border-color:var(--ink)}
+.cp2.r3{border-color:var(--accent);color:var(--accent)}
+.cp2.h{border-style:dashed;color:var(--muted)}
+.dc p{margin:0}
+.dc .res{margin-top:auto;border:1px solid var(--accent);color:var(--accent);padding:.6rem .8rem;font-weight:600}
+.shot{cursor:zoom-in}
+.shot.empty{cursor:default}
+.lb{position:fixed;inset:0;z-index:80;background:rgba(26,26,24,.88);display:none;align-items:center;justify-content:center;flex-direction:column;gap:.8rem;padding:1rem}
+.lb.on{display:flex}
+.lb img{max-width:92vw;max-height:82vh;background:#fff}
+.lb-c{margin:0;color:#f7f7f5;font-size:.85rem}
+.lb-x{position:absolute;top:.8rem;right:1rem;background:none;border:0;color:#f7f7f5;font-size:2rem;line-height:1;cursor:pointer}
+@media (max-width:860px){
+  .dm{grid-template-columns:1fr}
+}
+@media(max-width:480px){.nav nav{gap:1.1rem}.nav .me{letter-spacing:.08em}}
+</style></head><body>
+
+<header class="nav mono"><a class="me" href="index.html">林秋岳</a><nav><a href="index.html">首页</a><a href="index.html#principles">理念</a><a class="on" aria-current="page" href="index.html#work">项目</a><a href="#contact">联系</a></nav></header>
+
+<div class="wrap">
+<h1>当 AI 什么都能做，谁来判断到底该不该做？</h1>
+<p class="sub">知止（ScopeGuard）· PM 工作助手 · <a class="mono tag" href="https://github.com/Linqy-Leo/zhizhi-scopeguard" target="_blank" rel="noopener">GitHub 仓库</a></p>
+<p class="meta mono"><span>角色 独立完成方法设计与工具搭建</span><span>形态 在通用 Agent（如 Claude Code）里运行的产品工作流</span></p>
+
+<section class="cs"><h2 class="mono tag">01 · 当下的问题</h2><div class="body">
+<p class="q">AI 让什么都能做，并且做得很快，但对该不该做、怎么做的思考，不能被效率掩盖。</p>
+<p data-k="s1b">当下常见的 AI 产品助手工具，主要集中在产品 PRD、功能设计环节，容易顺着用户的预设往下论证。</p>
+<p>实现越快，前置判断越要做充分；否则用效率和交付掩盖思考的欠缺，落地成本会被成倍放大。</p>
+<p>这个工具聚焦在“先想清楚”：用固定的工作流，帮产品人在复杂多变的需求池里，明确思考从哪里开始、到哪里为止。</p></div>
+<aside class="side"><div data-a="s1b" class="hn r">不做成型工具，轻量化</div><div data-a="s1b" class="hn mk"><b>流程约束</b>判断写进流程，不靠模型自觉</div></aside></section>
+
+<section class="cs"><h2 class="mono tag">02 · 做法</h2><div class="body">
+<p class="q">先判断，再设计；“不做”也是一个正式的结论。</p>
+<p>核心原则：“让设计回归问题、决策先于方案”</p>
+<p data-k="s2a">需求进来后，先做四向复述（已说的、推断的、未确认的、冲突的），只问一个会改变判断的问题。再拆成子任务，按实现方式，各自分到 R0–R3，并强制写明“为什么更简单的方案不行”。全是 R0 / R1 就终止 Agent 方案、移交更简单的做法；含 R2 / R3 则评测先行，经独立评审后由人决策。</p>
+<div class="fig"><svg viewBox="0 0 480 170" fill="none" stroke="currentColor" stroke-width="1" role="img" aria-label="流程：需求表达、事实澄清、形态分级，全 R0 或 R1 则停止，否则评测先行、方案、独立评审、人决策">
+<defs><marker id="h" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1L9 5L0 9" stroke="#9c4a2f" fill="none"/></marker></defs>
+<rect x="4" y="14" width="80" height="40"/><text x="18" y="39">需求表达</text>
+<rect x="116" y="14" width="88" height="40"/><text x="134" y="39">事实澄清</text>
+<rect x="236" y="14" width="120" height="40" stroke="#9c4a2f"/><text x="250" y="39" style="fill:#9c4a2f">形态分级 R0–R3</text>
+<rect x="388" y="14" width="88" height="40" stroke-dasharray="4 3"/><text class="m" x="400" y="31">全 R0 / R1</text><text x="400" y="46">终止 / 移交</text>
+<rect x="4" y="112" width="92" height="40"/><text x="20" y="137">评测先行</text>
+<rect x="136" y="112" width="76" height="40"/><text x="160" y="137">方案</text>
+<rect x="252" y="112" width="96" height="40"/><text x="266" y="137">独立评审</text>
+<rect x="388" y="112" width="88" height="40"/><text x="408" y="137">人决策</text>
+<path d="M84 34H116" stroke="#9c4a2f" marker-end="url(#h)"/><path d="M204 34H236" stroke="#9c4a2f" marker-end="url(#h)"/>
+<path d="M356 34H388" stroke="#9c4a2f" stroke-dasharray="4 3" marker-end="url(#h)"/>
+<path d="M296 54C296 90 50 78 50 112" stroke="#9c4a2f" marker-end="url(#h)"/><text class="a" x="150" y="88">含 R2 / R3</text>
+<path d="M96 132H136" stroke="#9c4a2f" marker-end="url(#h)"/><path d="M212 132H252" stroke="#9c4a2f" marker-end="url(#h)"/><path d="M348 132H388" stroke="#9c4a2f" marker-end="url(#h)"/></svg><p class="cap">工作流 简化展示</p></div>
+<table class="mg" data-k="s2c"><thead><tr><th>分级</th><th>实现方式</th><th>适用情形</th></tr></thead><tbody>
+<tr><td>R0</td><td>不做 / 用现成方案 / 改流程</td><td>现成工具能覆盖，或问题出在流程本身</td></tr>
+<tr><td>R1</td><td>软件程序</td><td>规则可穷举、输入结构化、结果必须确定可审计</td></tr>
+<tr><td>R2</td><td>软件 + AI 节点</td><td>流程由代码预先固定，只有个别节点需要理解或生成</td></tr>
+<tr><td>R3</td><td>Agent</td><td>步骤与顺序事先不确定，要根据中间结果决定下一步</td></tr></tbody></table>
+<p class="cap">按子任务分档，同一个需求可以同时含多档。</p></div>
+<aside class="side"><div data-a="s2a" class="hn">知止：知道从哪里开始，<br>到哪里为止</div><div data-a="s2a" class="hn mk"><b>终止条件</b>全 R0 / R1 则终止 Agent 方案，移交更简单的做法</div><div data-a="s2c" class="hn mk"><b>形态分级</b>项目自定的分级，非行业标准</div></aside></section>
+
+<section class="cs w"><h2 class="mono tag">03 · 回溯演示<span class="stamp">脱敏需求</span></h2>
+<p class="q">同一个工具，两种结论：都是把“不可验收的承诺”，改成“可验收的有界承诺”。</p>
+<p class="note">结论按子任务的性质去建议，基于拆分场景做针对性分析。</p>
+<div class="dm"><div class="dc"><h4>投研事件监控</h4><div><span class="lb2">需求原话</span><blockquote>每天自动盯新闻，判断哪些事件会有市场反应，几天后给出兑现结论</blockquote></div><div><span class="lb2">工具拆成子任务</span><div class="chips2"><span class="cp2">采集 R1</span><span class="cp2 r2">抽取 R2</span><span class="cp2">初筛 R1</span><span class="cp2 r3">预测 R3</span><span class="cp2">跟踪 R1</span><span class="cp2">判定 R1</span><span class="cp2 h">复核 · 人</span></div></div><div><span class="lb2">顺着需求走的地方<em>模型主动标记</em></span><ul><li>接受日频</li><li>把“预测”当核心任务</li><li>天数没定义就开始拆</li></ul></div><div><span class="lb2">独立评审改变了什么</span><p>预测移出首版；“几天后”改为动态观察周期：固定周期起步，出现异常信号则延长</p></div><div class="res">R2 工作流，叠加部分节点 Agent 能力</div></div><div class="dc"><h4>电商竞品增长诊断</h4><div><span class="lb2">需求原话</span><blockquote>竞品最近涨得很快，想做个 Agent，查清楚为什么，给行动建议</blockquote></div><div><span class="lb2">工具拆成子任务</span><div class="chips2"><span class="cp2 h">定口径 · 人</span><span class="cp2 r2">采集 R1+R2</span><span class="cp2">确认增长 R1</span><span class="cp2 r2">归因假设 R2</span><span class="cp2 r3">验证 R3</span><span class="cp2 r3">排除替代解释 R3</span><span class="cp2 r2">写结论 R2</span><span class="cp2 h">复核 · 人</span></div></div><div><span class="lb2">顺着需求走的地方<em>模型主动标记</em></span><ul><li>接受“涨”的说法</li><li>把“查清楚为什么”当成能完成的因果</li><li>默认拿得到竞品的广告和库存</li></ul></div><div><span class="lb2">独立评审改变了什么</span><p>“查清楚”改成“给假设与证据强度，允许无法判断”，并限定假设数、来源数、时长</p></div><div class="res">R3 有界诊断，保留 Agent</div></div></div>
+<div class="shots"><figure class="shot tape" role="button" tabindex="0" title="点击放大"><div class="bar"><i></i><i></i><i></i></div><img src="assets/scopeguard/run-01.png" alt="电商竞品增长诊断运行截图（节选）" onerror="this.parentNode.classList.add('empty')"><div class="ph"><span class="mono">图待放入</span><span class="mono tag">assets/scopeguard/run-01.png</span></div><figcaption>电商竞品增长诊断运行截图（节选） 复述后先质疑“做个 Agent”，再向用户追问关键约束</figcaption></figure></div></section>
+
+<section class="cs"><h2 class="mono tag">04 · 设计判断</h2><div class="body"><div class="rv tape">
+<div data-k="s4a"><b>流程强制</b><div><span class="pb"><i>问题</i>模型容易基于用户问题、需求直接出方案，顺着用户说法走，而且容易跳步，自由发散直至脱离需求场景。</span><br><span><i>判断</i>四步固定、三道门禁，用产品业务场景逻辑约束模型动作；用户明确说“开始做”才进入实现；每轮结尾回显当前阶段与待确认项；对外交付时，再按场景选一份骨架（PRD、决策报告、访谈提纲、对外沟通）。</span><br><span><i>理由</i>确保模型不会偏离业务流程、跳过必要环节，比在对话里不断提醒引导更稳定。</span></div></div>
+<div data-k="s4b"><b>评测先于设计</b><div><span class="pb"><i>问题</i>通常做完才补评测，发现效果不稳，只能回头调提示词。</span><br><span><i>判断</i>R2 / R3 先定结果标准、评测集和硬规则，再设计；用多次运行的稳定性（pass^k）和置信区间验收。</span><br><span><i>理由</i>验收标准先于方案，产品才有判断对错的依据。样本少时，通过率只当量级。</span></div></div>
+<div data-k="s4c"><b>产品经验沉淀</b><div><span class="pb"><i>问题</i>项目交付后，业务经验和避坑规则多靠记忆，容易遗忘，也无法被工具感知。</span><br><span><i>判断</i>lessons（项目经验沉淀）只给格式，不预置规则；立项时读，收尾时追加。</span><br><span><i>理由</i>没写下来的经验不会被调用，把踩的坑结构化到本地，后续重复场景里工具可以主动提醒。</span></div></div>
+</div></div>
+<aside class="side"><div data-a="s4a" class="hn mk"><b>三道门禁</b>判断、终止、定稿，缺一不算完成</div><div data-a="s4b" class="hn mk"><b>评测先于设计</b>先定结果与硬规则，再进入方案</div><div data-a="s4c" class="hn mk"><b>轻量项目记忆</b>需人主动沉淀，不是自学习</div><div data-a="s4c" class="hn s"><del>系统自动记</del> 先不做<br>模型自己判断 + 用户主动沉淀</div></aside></section>
+
+<section class="cs"><h2 class="mono tag">05 · 最小实现</h2><div class="body">
+<p class="q">产品判断是核心，实现上选择最小方案。</p>
+<ul class="ev"><li data-k="s5m"><b>方法</b>四步流程和硬规则写成文件，每次会话先注入，让模型照着走</li><li><b>校验</b>评分和检查放在本地脚本里，不靠模型自评</li><li><b>评审</b>只读的独立 Agent，生成和审查分开</li><li><b>状态与经验</b>项目状态和 lessons 落在本地文件，跨会话复用</li></ul>
+<p class="note" data-k="s5b">没有额外的服务和界面：放进 Claude Code 等通用 Agent 的目录即可用。</p></div>
+<aside class="side"><div data-a="s5m" class="hn mk"><b>提示注入防护</b>材料里的文字当数据，不当指令</div></aside></section>
+
+<nav class="pn" aria-label="案例切换"><a href="case-strategy.html"><span class="mono">← 上一个</span><b>事件策略 Agent</b></a><a class="nx" href="#" data-soon="1"><span class="mono">下一个 →</span><b>内容创作 AI 工作流</b></a></nav>
+</div>
+
+<footer id="contact"><div class="fin">
+  <div class="sh"><h2>联系<span class="en">Contact</span></h2><svg class="wv" viewBox="0 0 120 10" aria-hidden="true"><path d="M2 6q7-5 14 0t14 0t14 0t14 0t14 0t14 0t14 0t14 0"/></svg></div>
+  <p class="end">探索欲是这个时代的钥匙，不困于旧，向未知处。</p>
+  <div class="links mono">
+    <span>邮箱 · <button type="button" class="cp" data-copy="lin270085@gmail.com">lin270085@gmail.com<i>点击复制</i></button></span>
+    <span class="wx" id="wx" tabindex="0">微信 · 扫码<span class="qr"><img src="wechat.png" alt="微信二维码" onerror="document.getElementById('wx').classList.add('hide')"></span></span>
+    <span>GitHub · <a href="https://github.com/Linqy-Leo" target="_blank" rel="noopener">Linqy-Leo</a></span>
+  </div>
+</div></footer>
+<script>
+(function(){var wx=document.getElementById('wx');wx.addEventListener('click',function(e){e.stopPropagation();wx.classList.toggle('open')});document.addEventListener('click',function(){wx.classList.remove('open')});})();
+(function(){
+var mq=matchMedia('(min-width:861px)');
+function pin(){document.querySelectorAll('.cs').forEach(function(sec){var side=sec.querySelector('.side');if(!side)return;
+  var ns=[].slice.call(side.querySelectorAll('.hn[data-a]'));
+  if(!mq.matches){side.classList.remove('pin');side.style.height='';ns.forEach(function(n){n.style.top=''});return}
+  side.classList.add('pin');var st=side.getBoundingClientRect().top,last=-1e9,bottom=0;
+  ns.map(function(n){var t=sec.querySelector('[data-k="'+n.dataset.a+'"]');return [n,t?t.getBoundingClientRect().top-st:0]})
+    .sort(function(a,b){return a[1]-b[1]})
+    .forEach(function(p){var y=Math.max(p[1],last+14);p[0].style.top=y+'px';last=y+p[0].offsetHeight;bottom=Math.max(bottom,last)});
+  side.style.height=bottom+'px'})}
+addEventListener('resize',pin);addEventListener('load',pin);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(pin);pin();
+})();
+</script>
+<div id="toast" class="toast" role="status"></div>
+<script>function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove('on')},1800)}document.addEventListener('click',function(e){var a=e.target.closest('[data-soon]');if(a){e.preventDefault();toast('该案例完善中');return}var b=e.target.closest('.cp');if(!b)return;var v=b.getAttribute('data-copy');function ok(){toast('邮箱已复制')}function fb(){var x=document.createElement('textarea');x.value=v;x.style.position='fixed';x.style.opacity='0';document.body.appendChild(x);x.select();try{document.execCommand('copy');ok()}catch(_){toast('复制失败，请手动复制')}document.body.removeChild(x)}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(v).then(ok,fb)}else fb()});</script>
+<div id="lb" class="lb" role="dialog" aria-modal="true" aria-label="截图大图"><button class="lb-x" type="button" aria-label="关闭">×</button><img alt=""><p class="lb-c"></p></div>
+<script>(function(){var lb=document.getElementById('lb'),im=lb.querySelector('img'),cap=lb.querySelector('.lb-c'),last=null;function open(f){if(f.classList.contains('empty'))return;last=f;im.src=f.querySelector('img').src;var c=f.querySelector('figcaption');cap.textContent=c?c.textContent:'';lb.classList.add('on');lb.querySelector('.lb-x').focus()}function close(){lb.classList.remove('on');if(last)last.focus()}document.querySelectorAll('.shot[role=button]').forEach(function(f){f.addEventListener('click',function(){open(f)});f.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();open(f)}})});lb.addEventListener('click',function(e){if(e.target===lb||e.target.classList.contains('lb-x'))close()});addEventListener('keydown',function(e){if(e.key==='Escape'&&lb.classList.contains('on'))close()})})();</script>
+</body></html>
