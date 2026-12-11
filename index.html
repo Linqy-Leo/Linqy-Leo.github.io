@@ -28,7 +28,7 @@ a{color:inherit;text-decoration:none}
 .go:hover{text-decoration-color:var(--accent)}
 .hide{display:none!important}
 .nav{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;justify-content:space-between;align-items:center;padding:1.5rem var(--inl);border-bottom:1px solid transparent;transition:background .35s,padding .35s,border-color .35s}
-.nav.solid{background:rgba(247,247,245,.9);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom-color:var(--line);padding-top:.9rem;padding-bottom:.9rem}
+.nav.solid{background:rgba(247,247,245,.96);border-bottom-color:var(--line);padding-top:.9rem;padding-bottom:.9rem}
 .nav nav{display:flex;gap:1.8rem}.nav a:hover{color:var(--accent)}
 .nav .me{color:var(--ink);letter-spacing:.2em}
 
@@ -404,17 +404,41 @@ addEventListener('scroll',navS,{passive:true});
 addEventListener('hashchange',route);route();
 
 /* ---------- 首屏：纸面擦亮（像水一样流动，光标静止时也继续流） ---------- */
-var h=$('hero'),cv=$('paper'),cx=cv.getContext('2d'),W=0,H=0,BG='#f7f7f5';
+var h=$('hero'),cv=$('paper'),cx=null,W=0,H=0,BG='#f7f7f5';
 var E=0;
-var DPR=1,lt=null,contextLost=false;
-function size(){var d=Math.min(window.devicePixelRatio||1,1.5);DPR=d;W=h.offsetWidth;H=h.offsetHeight;cv.width=Math.round((W+2*E)*d);cv.height=Math.round((H+2*E)*d);cx.setTransform(d,0,0,d,E*d,E*d)}
+var DPR=1,lt=null,contextLost=false,canvasRetries=0,canvasFailed=false,frameQueued=false,
+forceDraw=true,lastDraw=0,recoveryTimer=0;
+function queueFrame(){if(!frameQueued&&!canvasFailed){frameQueued=true;requestAnimationFrame(frame)}}
+function size(){var d=Math.min(window.devicePixelRatio||1,canvasRetries?1.25:2);DPR=d;W=h.offsetWidth;H=h.offsetHeight;cv.width=Math.round((W+2*E)*d);cv.height=Math.round((H+2*E)*d);cx.setTransform(d,0,0,d,E*d,E*d)}
 var hov=false,T=[0,0],t0=null,s=rm?1:9,P=null,heroOn=true,
 F=[.16,.11,.07],   /* 跟随速度：越小越拖后 → 形成拖尾 */
 R=[150,124,100];        /* 每个水团的半径 */
 addEventListener('pointermove',function(e){var r=h.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;hov=x>=0&&y>=0&&x<=r.width&&y<=r.height;if(hov)T=[x,y]});
 document.documentElement.addEventListener('pointerleave',function(){hov=false});
-new IntersectionObserver(function(es){heroOn=es[0].isIntersecting}).observe(h);
-cv.addEventListener('contextrestored',function(){contextLost=false;W=0});cv.addEventListener('contextlost',function(e){e.preventDefault();contextLost=true;cv.classList.remove('ready')});
+new IntersectionObserver(function(es){heroOn=es[0].isIntersecting;if(heroOn){lastDraw=performance.now();lt=null;forceDraw=true;queueFrame()}}).observe(h);
+function canvasContext(c){try{return c.getContext('2d')}catch(error){console.error('Unable to create the hero canvas context.',error);return null}}
+function bindCanvas(c){
+  c.addEventListener('contextlost',function(e){e.preventDefault();if(c!==cv)return;contextLost=true;c.classList.remove('ready');recoverCanvas('context-lost')});
+  c.addEventListener('contextrestored',function(){if(c!==cv)return;contextLost=false;W=0;lt=null;forceDraw=true;queueFrame()});
+}
+function recoverCanvas(reason){
+  if(canvasFailed)return;
+  if(canvasRetries>=3){
+    canvasFailed=true;contextLost=false;cv.classList.remove('ready');
+    if(recoveryTimer)clearTimeout(recoveryTimer);
+    console.error('Hero canvas stopped after three recovery attempts.',reason);
+    return;
+  }
+  canvasRetries++;
+  var next=cv.cloneNode(false);next.classList.remove('ready');cv.replaceWith(next);cv=next;cx=null;
+  contextLost=false;W=H=0;lt=null;P=null;forceDraw=true;lastDraw=performance.now();
+  bindCanvas(next);cx=canvasContext(next);
+  if(!cx){console.warn('Hero canvas recovery attempt '+canvasRetries+' could not create a context.');recoveryTimer=setTimeout(function(){recoverCanvas('context-unavailable')},250);return}
+  queueFrame();
+}
+bindCanvas(cv);cx=canvasContext(cv);
+addEventListener('resize',function(){W=0;lt=null;forceDraw=true;lastDraw=performance.now();queueFrame()});
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){W=0;lt=null;forceDraw=true;lastDraw=performance.now();queueFrame()}});
 function blob(x,y,r,t,k){
   var g=cx.createRadialGradient(x,y,0,x,y,r*1.2);
   g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.55,'rgba(0,0,0,1)');g.addColorStop(1,'rgba(0,0,0,0)');
@@ -431,25 +455,30 @@ function wpts(){if(WC&&WC[0]===W&&WC[1]===H)return WC[2];var b=skv.getBoundingCl
 function idleT(t){if(!wt0)wt0=t;var Q=wpts(),n=Q.length,D=4600,k=Math.floor((t-wt0)/D)%n,f=(t-wt0)%D/D,e=f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2,A=Q[k],B=Q[(k+1)%n];
   return [A[0]+(B[0]-A[0])*e+Math.sin(t/1700)*18,A[1]+(B[1]-A[1])*e+Math.cos(t/2100)*14]}
 function frame(t){
-  if(!rm)requestAnimationFrame(frame);
-  if(!heroOn||contextLost||!h.offsetWidth)return;
-  if(lt!==null&&t-lt<33.3)return;
-  if(h.offsetWidth!==W||h.offsetHeight!==H||Math.min(window.devicePixelRatio||1,1.5)!==DPR||cv.width!==Math.round((W+2*E)*DPR))size();
-  cx.setTransform(DPR,0,0,DPR,E*DPR,E*DPR);  /* 每帧重设：画布状态被浏览器重置时不会缩到左上角 */
-  var dt=lt===null?16.7:Math.min(t-lt,100);lt=t;var k=dt/16.7;  /* 按时间而非帧数推进，60Hz / 120Hz 节奏一致 */
-  if(t0===null)t0=t;
-  if(!hov)T=idleT(t);
-  if(!P){P=[];for(var i=0;i<3;i++)P.push(T.slice())}
-  if(!rm&&t-t0>1500)s+=(1-s)*(1-Math.pow(1-.045,k));
-  cx.globalCompositeOperation='source-over';cx.clearRect(-E,-E,W+2*E,H+2*E);cx.fillStyle=BG;cx.fillRect(-E,-E,W+2*E,H+2*E);
-  cx.globalCompositeOperation='destination-out';
-  for(var i=0;i<3;i++){
-    var fk=1-Math.pow(1-F[i],k);P[i][0]+=(T[0]-P[i][0])*fk;P[i][1]+=(T[1]-P[i][1])*fk;
-    var ox=Math.sin(t*.0009+i*1.9)*R[i]*.2,oy=Math.cos(t*.0011+i*2.3)*R[i]*.2;  /* 静止时的自流动 */
-    blob(P[i][0]+ox,P[i][1]+oy,R[i]*s,t,i*1.3)}
-  cv.classList.add('ready');
+  frameQueued=false;
+  if(!rm&&!canvasFailed)queueFrame();
+  if(canvasFailed||contextLost||!cx||!heroOn||!h.offsetWidth)return;
+  if(!forceDraw&&lt!==null&&t-lt<33.3)return;
+  forceDraw=false;
+  try{
+    if(h.offsetWidth!==W||h.offsetHeight!==H||Math.min(window.devicePixelRatio||1,canvasRetries?1.25:2)!==DPR||cv.width!==Math.round((W+2*E)*DPR))size();
+    cx.setTransform(DPR,0,0,DPR,E*DPR,E*DPR);  /* 每帧重设：画布状态被浏览器重置时不会缩到左上角 */
+    var dt=lt===null?16.7:Math.min(t-lt,100);lt=t;var k=dt/16.7;  /* 按时间而非帧数推进，60Hz / 120Hz 节奏一致 */
+    if(t0===null)t0=t;
+    if(!hov)T=idleT(t);
+    if(!P){P=[];for(var i=0;i<3;i++)P.push(T.slice())}
+    if(!rm&&t-t0>1500)s+=(1-s)*(1-Math.pow(1-.045,k));
+    cx.globalCompositeOperation='source-over';cx.clearRect(-E,-E,W+2*E,H+2*E);cx.fillStyle=BG;cx.fillRect(-E,-E,W+2*E,H+2*E);
+    cx.globalCompositeOperation='destination-out';
+    for(var i=0;i<3;i++){
+      var fk=1-Math.pow(1-F[i],k);P[i][0]+=(T[0]-P[i][0])*fk;P[i][1]+=(T[1]-P[i][1])*fk;
+      var ox=Math.sin(t*.0009+i*1.9)*R[i]*.2,oy=Math.cos(t*.0011+i*2.3)*R[i]*.2;  /* 静止时的自流动 */
+      blob(P[i][0]+ox,P[i][1]+oy,R[i]*s,t,i*1.3)}
+    lastDraw=performance.now();cv.classList.add('ready');
+  }catch(error){console.error('Hero canvas draw failed; replacing the canvas.',error);recoverCanvas('draw-error')}
 }
-requestAnimationFrame(frame);
+if(!cx)recoverCanvas('initial-context-unavailable');else queueFrame();
+if(!rm)(function watchCanvas(){if(canvasFailed)return;if(document.visibilityState==='visible'&&heroOn&&h.offsetWidth&&lastDraw&&performance.now()-lastDraw>1500)recoverCanvas('draw-timeout');if(!canvasFailed)setTimeout(watchCanvas,500)})();
 
 /* ---------- 便签吊件：常态轻摆 + 开场与悬停时被"推"一下 ---------- */
 var sw=$('swing'),kA=0,kT=0;
