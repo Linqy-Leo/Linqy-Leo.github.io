@@ -94,9 +94,7 @@ h1{font-weight:600;font-size:clamp(1.8rem,4.2vw,3rem);line-height:1.4;margin:1.2
 
 /* 产品设计：线框 + 高保真 */
 .sub2{display:flex;align-items:baseline;gap:.8rem;margin:1.6rem 0 .2rem}
-.wfd{margin-top:2.4rem}.wfd summary{cursor:pointer;list-style:none}.wfd summary::-webkit-details-marker{display:none}
-.wfd summary b::before{content:"+";display:inline-block;width:1.1rem;font-family:var(--mono);color:var(--accent)}
-.wfd[open] summary b::before{content:"−"}.wfd summary:hover .mono{color:var(--accent)}
+.wfd{margin-top:2.4rem}
 .sub2 b{font-weight:600}
 .wfs{display:grid;grid-template-columns:1fr 1fr;gap:1.6rem;margin-top:1rem}
 .wf{border:1px solid var(--line);background:var(--card);padding:0 0 .8rem;box-shadow:0 22px 44px -32px rgba(26,26,24,.4)}
@@ -212,7 +210,7 @@ footer{padding:0 var(--pad);max-width:78rem;margin:3rem auto 0}
 <path d="M236 124H320" stroke="#9c4a2f" stroke-dasharray="4 3" marker-end="url(#h)"/>
 <path d="M236 136C270 152 290 186 320 202" stroke="#9c4a2f" marker-end="url(#h)"/>
 <text class="a" x="190" y="52">窗口内出现业务响应</text><text class="a" x="190" y="244">到期无响应 / 反向信号</text></svg><p class="cap">状态机　简化展示</p></div>
-<details class="wfd"><summary class="sub2"><b>走一遍</b><span class="mono">一个事件从扫描到结论 · 点开查看</span><span class="stamp">示意</span></summary><ol class="walk"><li><span class="d">D0</span><div><b>建档落库 · 设预期</b><span class="st">进入观察期</span><span class="io"><span>结构化</span>类型 政策 · 来源 官方 · 权重级 高<br><span class="mute">无一手出处的传闻只作参考，不进状态机</span></span><span class="io"><span>关联与预期</span>静态产业链表 + 当日讨论新增对象；设定窗口内出现业务响应 → 兑现，到期无响应 → 证伪</span></div></li><li><span class="d">D1</span><div><b>静默跟踪</b><span class="io"><span>原始读数</span>响应偏弱，关联标的无异动 → 未进阈值区间，继续留在观察期</span></div></li><li><span class="d">D3</span><div><b>异动触发</b><span class="st">兑现 · 异动</span><span class="io"><span>原始读数</span>读数进入阈值区间，关联标的出现异动；与 D0、D1 原始记录比对，口径一致</span></div></li><li><span class="d">D5</span><div><b>核验 · 出结论</b><span class="st">兑现 · 发酵</span><span class="io"><span>输出交接</span>对照 D0 预期确认兑现，阶段升为发酵；结论卡附完整原始依据，交交易员复核</span></div></li></ol></details></div>
+<div class="wfd"><div class="sub2"><b>走一遍</b><span class="mono">一个事件从扫描到结论</span><span class="stamp">示意</span></div><ol class="walk"><li><span class="d">D0</span><div><b>建档落库 · 设预期</b><span class="st">进入观察期</span><span class="io"><span>结构化</span>类型 政策 · 来源 官方 · 权重级 高<br><span class="mute">无一手出处的传闻只作参考，不进状态机</span></span><span class="io"><span>关联与预期</span>静态产业链表 + 当日讨论新增对象；设定窗口内出现业务响应 → 兑现，到期无响应 → 证伪</span></div></li><li><span class="d">D1</span><div><b>静默跟踪</b><span class="io"><span>原始读数</span>响应偏弱，关联标的无异动 → 未进阈值区间，继续留在观察期</span></div></li><li><span class="d">D3</span><div><b>异动触发</b><span class="st">兑现 · 异动</span><span class="io"><span>原始读数</span>读数进入阈值区间，关联标的出现异动；与 D0、D1 原始记录比对，口径一致</span></div></li><li><span class="d">D5</span><div><b>核验 · 出结论</b><span class="st">兑现 · 发酵</span><span class="io"><span>输出交接</span>对照 D0 预期确认兑现，阶段升为发酵；结论卡附完整原始依据，交交易员复核</span></div></li></ol></div></div>
 <aside class="side"><div data-a="b1" class="hn ">预期差 = 状态，<br><del>结论</del></div><div data-a="b2" class="hn mk"><b>显式状态机</b>把模糊信息拆成可定义、追踪的离散状态</div><div data-a="b3" class="hn mk"><b>中断挂起</b>非终态不强行收敛；系统无法判定或分支冲突时，中断挂起并移交人工</div></aside></section>
 
 <section class="cs"><h2 class="mono tag">03 · 设计判断：三次倒推</h2><div class="body"><div class="rv tape">
@@ -262,7 +260,7 @@ function pin(){document.querySelectorAll('.cs').forEach(function(sec){var side=s
     .sort(function(a,b){return a[1]-b[1]})
     .forEach(function(p){var y=Math.max(p[1],last+14);p[0].style.top=y+'px';last=y+p[0].offsetHeight;bottom=Math.max(bottom,last)});
   side.style.height=bottom+'px'})}
-addEventListener('resize',pin);addEventListener('load',pin);document.querySelectorAll('details').forEach(function(d){d.addEventListener('toggle',pin)});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(pin);pin();
+addEventListener('resize',pin);addEventListener('load',pin);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(pin);pin();
 })();
 </script>
 <script>(function(){function f(){document.querySelectorAll('.frame').forEach(function(e){e.firstElementChild.style.transform='scale('+(e.clientWidth/1440)+')'})}addEventListener('resize',f);addEventListener('load',f);f()})()</script>
