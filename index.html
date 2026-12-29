@@ -107,7 +107,7 @@ h2{font-weight:400;font-size:.8rem;font-family:var(--mono);letter-spacing:.14em;
 .mf span:first-child{padding-left:.75rem;clip-path:polygon(0 0,calc(100% - .55rem) 0,100% 50%,calc(100% - .55rem) 100%,0 100%)}
 
 /* ---------- 理念：文字块 | 图 ---------- */
-.pr{display:grid;grid-template-columns:minmax(0,1fr) minmax(15rem,20rem);gap:1rem clamp(2rem,6vw,5rem);align-items:center;border-top:1px solid var(--line);padding:3.2rem 0}
+.pr{display:grid;grid-template-columns:minmax(0,1fr) minmax(13rem,18rem);gap:1rem clamp(1.5rem,4vw,3rem);align-items:center;border-top:1px solid var(--line);padding:3.2rem 0}
 .pr .hd{display:grid;grid-template-columns:2.4rem 1fr;align-items:baseline}
 .pr .no{font-size:1rem;color:var(--accent)}
 .pr .tx p{margin-left:2.4rem}
@@ -124,8 +124,7 @@ h2{font-weight:400;font-size:.8rem;font-family:var(--mono);letter-spacing:.14em;
 .fr{opacity:0;transition:opacity 1s ease}
 .fr.on{opacity:1}
 .flow-caption{display:flex;align-items:center;justify-content:center;gap:.42rem;white-space:nowrap}
-.flow-caption span{transition:color .6s}
-.flow-caption span.on{color:var(--accent)}
+.flow-caption .lead{color:var(--accent)}
 .flow-caption i{position:relative;width:.9rem;border-top:1px solid var(--muted);opacity:.75}
 .flow-caption i::after{content:"";position:absolute;right:-1px;top:-3px;width:5px;height:5px;border-top:1px solid var(--muted);border-right:1px solid var(--muted);transform:rotate(45deg)}
 .code{font-family:var(--mono);font-size:12px;fill:var(--ink)}
@@ -340,7 +339,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-off
         </g>
       </svg>
       <figcaption class="mono cap flow-caption" aria-label="经验：岩画到文字到代码到 AI">
-        <span class="on">经验：岩画</span><i aria-hidden="true"></i><span>文字</span><i aria-hidden="true"></i><span>代码</span><i aria-hidden="true"></i><span>AI</span>
+        <span class="lead">经验：</span><span>岩画</span><i aria-hidden="true"></i><span>文字</span><i aria-hidden="true"></i><span>代码</span><i aria-hidden="true"></i><span>AI</span>
       </figcaption>
     </figure>
   </div>
