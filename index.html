@@ -123,8 +123,11 @@ h2{font-weight:400;font-size:.8rem;font-family:var(--mono);letter-spacing:.14em;
 /* 一：载体演化 */
 .fr{opacity:0;transition:opacity 1s ease}
 .fr.on{opacity:1}
-.cap span{transition:color .6s}
-.cap span.on{color:var(--accent)}
+.flow-caption{display:flex;align-items:center;justify-content:center;gap:.42rem;white-space:nowrap}
+.flow-caption span{transition:color .6s}
+.flow-caption span.on{color:var(--accent)}
+.flow-caption i{position:relative;width:.9rem;border-top:1px solid var(--muted);opacity:.75}
+.flow-caption i::after{content:"";position:absolute;right:-1px;top:-3px;width:5px;height:5px;border-top:1px solid var(--muted);border-right:1px solid var(--muted);transform:rotate(45deg)}
 .code{font-family:var(--mono);font-size:12px;fill:var(--ink)}
 .code .k{fill:var(--accent)}
 .blink{animation:blink 1.1s steps(1) infinite}
@@ -336,7 +339,9 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-off
           <rect class="blink" x="58" y="97" width="7" height="12" fill="#9c4a2f"/>
         </g>
       </svg>
-      <figcaption class="mono cap">经验：岩画➡️文字➡️代码➡️AI</figcaption>
+      <figcaption class="mono cap flow-caption" aria-label="经验：岩画到文字到代码到 AI">
+        <span class="on">经验：岩画</span><i aria-hidden="true"></i><span>文字</span><i aria-hidden="true"></i><span>代码</span><i aria-hidden="true"></i><span>AI</span>
+      </figcaption>
     </figure>
   </div>
 
@@ -350,7 +355,9 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-off
         <path class="s" id="cube"/>
         <text class="lv" x="0" y="44">范式</text><text class="lv" x="0" y="140">现实</text>
       </svg>
-      <figcaption class="mono">人来处理➡️软件工具实现➡️AI产品范式</figcaption>
+      <figcaption class="mono flow-caption" aria-label="人来处理到软件工具实现到 AI 产品范式">
+        <span>人来处理</span><i aria-hidden="true"></i><span>软件工具实现</span><i aria-hidden="true"></i><span>AI 产品范式</span>
+      </figcaption>
     </figure>
   </div>
 
@@ -492,9 +499,9 @@ var io=new IntersectionObserver(function(es){es.forEach(function(e){e.target.cla
 document.querySelectorAll('.art').forEach(function(a){io.observe(a)});
 
 /* 一：岩画 → 甲骨 → 简牍 → 活字 → 代码 */
-var a1=$('a1'),fr=a1.querySelectorAll('.fr'),cp=a1.querySelectorAll('.cap span'),n=0;
+var a1=$('a1'),fr=a1.querySelectorAll('.fr'),n=0;
 if(!rm)setInterval(function(){if(!a1.classList.contains('vis'))return;
-  fr[n].classList.remove('on');cp[n].classList.remove('on');n=(n+1)%fr.length;fr[n].classList.add('on');cp[n].classList.add('on')},2600);
+  fr[n].classList.remove('on');n=(n+1)%fr.length;fr[n].classList.add('on')},2600);
 
 /* 二：一个立方体（范式）在转，地上的影子（现实）一直在变 */
 var i,cb=$('cube'),sd=$('shd'),ry=$('ry'),VV=[],EE=[],S3=17,a2=$('a2');
