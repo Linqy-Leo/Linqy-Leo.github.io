@@ -40,6 +40,7 @@ h1{font-weight:600;font-size:clamp(1.8rem,4.2vw,3rem);line-height:1.4;margin:1.2
 .cs>h2{grid-column:1/-1;margin:0 0 .4rem;font-weight:400}
 .cs.w{grid-template-columns:1fr}
 .q{font-weight:600;font-size:clamp(1.15rem,2.4vw,1.55rem);line-height:1.55;margin:0 0 .8rem}
+.q.bq{max-width:52rem;font-size:clamp(1.12rem,2.15vw,1.45rem)}
 .body p{color:var(--ink);margin:.4rem 0;max-width:44rem}
 .side{display:flex;flex-direction:column;gap:1.8rem;padding-top:.4rem}
 .cs{position:relative}
@@ -195,7 +196,7 @@ footer{padding:0 var(--pad);max-width:78rem;margin:3rem auto 0}
 <aside class="side"><div data-a="a1" class="hn r">人脑记忆补充<br>+ 自动任务</div><div data-a="a1" class="hn mk"><b>定时循环与本地状态库</b>自动跟踪，保持上下文一致性</div><div data-a="a2" class="hn mk"><b>Harness · 业务护栏与口径锚定</b>在业务逻辑判断里限制模型自由发散，用确定性规则框定</div></aside></section>
 
 <section class="cs"><h2 class="mono tag">02 · 业务范式</h2><div class="body">
-<p class="q" data-k="b1">业务事件任务是一个动态过程，存在“证伪、兑现”等多种结论。</p>
+<p class="q bq" data-k="b1">业务事件任务是一个动态过程，存在“证伪、兑现”等多种结论。</p>
 <p data-k="b2">事件刚扫描到时，无法定义是噪音还是机会，需要在观察期内按业务信号判定，系统边界外场景交人工处理。</p>
 <div class="fig" data-k="b3" style="margin-top:1.2rem"><svg viewBox="0 0 440 250" fill="none" stroke="currentColor" stroke-width="1" role="img" aria-label="事件状态机：观察期后分为兑现、证伪、待人工判定">
 <defs><marker id="h" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1L9 5L0 9" stroke="#9c4a2f" fill="none"/></marker></defs>

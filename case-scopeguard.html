@@ -161,18 +161,18 @@ footer{padding:0 var(--pad);max-width:78rem;margin:3rem auto 0}
 <div class="wrap">
 <h1>当 AI 什么都能做，谁来判断到底该不该做？</h1>
 <p class="sub">知止（ScopeGuard）· PM 工作助手 · <a class="mono tag" href="https://github.com/Linqy-Leo/zhizhi-scopeguard" target="_blank" rel="noopener">GitHub 仓库</a></p>
-<p class="meta mono"><span>角色 独立完成方法设计与工具搭建</span><span>形态 在通用 Agent（如 Claude Code）里运行的产品工作流</span></p>
+<p class="meta mono"><span>角色 方法设计与工具搭建</span><span>形态 在通用 Agent里运行的产品工作流</span></p>
 
 <section class="cs"><h2 class="mono tag">01 · 当下的问题</h2><div class="body">
-<p class="q">AI 让什么都能做，并且做得很快，但对该不该做、怎么做的思考，不能被效率掩盖。</p>
-<p data-k="s1b">当下常见的 AI 产品助手工具，主要集中在产品 PRD、功能设计环节，容易顺着用户的预设往下论证。</p>
-<p>实现越快，前置判断越要做充分；否则用效率和交付掩盖思考的欠缺，落地成本会被成倍放大。</p>
-<p>这个工具聚焦在“先想清楚”：用固定的工作流，帮产品人在复杂多变的需求池里，明确思考从哪里开始、到哪里为止。</p></div>
+<p class="q">AI干活儿越来越快，对“该不该做、怎么做”的思考就更加重要</p>
+<p data-k="s1b">当下常见的 AI 产品助手工具，主要集中在产品 PRD、功能设计环节，侧重“交付”，且AI容易顺着用户的方案预设去展开。</p>
+<p>如果忽视前置思考的投入，效率和交付会转变成更大的成本。</p>
+<p>这个工具聚焦在“先想清楚”：用固定的工作流和校验设计，帮助PM在复杂的需求里，明确思考从哪里开始、到哪里为止。</p>
+</div>
 <aside class="side"><div data-a="s1b" class="hn r">不做成型工具，轻量化</div><div data-a="s1b" class="hn mk"><b>流程约束</b>判断写进流程，不靠模型自觉</div></aside></section>
 
 <section class="cs"><h2 class="mono tag">02 · 做法</h2><div class="body">
 <p class="q">先判断，再设计；“不做”也是一个正式的结论。</p>
-<p>核心原则：“让设计回归问题、决策先于方案”</p>
 <p data-k="s2a">需求进来后，先做四向复述（已说的、推断的、未确认的、冲突的），只问一个会改变判断的问题。再拆成子任务，按实现方式，各自分到 R0–R3，并强制写明“为什么更简单的方案不行”。全是 R0 / R1 就终止 Agent 方案、移交更简单的做法；含 R2 / R3 则评测先行，经独立评审后由人决策。</p>
 <div class="fig"><svg viewBox="0 0 480 170" fill="none" stroke="currentColor" stroke-width="1" role="img" aria-label="流程：需求表达、事实澄清、形态分级，全 R0 或 R1 则停止，否则评测先行、方案、独立评审、人决策">
 <defs><marker id="h" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1L9 5L0 9" stroke="#9c4a2f" fill="none"/></marker></defs>
@@ -203,7 +203,7 @@ footer{padding:0 var(--pad);max-width:78rem;margin:3rem auto 0}
 <div class="shots"><figure class="shot tape" role="button" tabindex="0" title="点击放大"><div class="bar"><i></i><i></i><i></i></div><img src="assets/scopeguard/run-01.png" alt="电商竞品增长诊断运行截图（节选）" onerror="this.parentNode.classList.add('empty')"><div class="ph"><span class="mono">图待放入</span><span class="mono tag">assets/scopeguard/run-01.png</span></div><figcaption>电商竞品增长诊断运行截图（节选） 复述后先质疑“做个 Agent”，再向用户追问关键约束</figcaption></figure></div></section>
 
 <section class="cs"><h2 class="mono tag">04 · 设计判断</h2><div class="body"><div class="rv tape">
-<div data-k="s4a"><b>流程强制</b><div><span class="pb"><i>问题</i>模型容易基于用户问题、需求直接出方案，顺着用户说法走，而且容易跳步，自由发散直至脱离需求场景。</span><br><span><i>判断</i>四步固定、三道门禁，用产品业务场景逻辑约束模型动作；用户明确说“开始做”才进入实现；每轮结尾回显当前阶段与待确认项；对外交付时，再按场景选一份骨架（PRD、决策报告、访谈提纲、对外沟通）。</span><br><span><i>理由</i>确保模型不会偏离业务流程、跳过必要环节，比在对话里不断提醒引导更稳定。</span></div></div>
+<div data-k="s4a"><b>流程强制</b><div><span class="pb"><i>问题</i>问题模型容易顺着用户的问题、表达走，跳过必要判断步骤，直接出方案甚至持续发散偏离需求重心。</span><br><span><i>判断</i>四步固定、三道门禁，用产品业务场景逻辑约束模型动作；用户明确说“开始做”才进入实现；每轮结尾回显当前阶段与待确认项；对外交付时，再按场景选一份骨架（PRD、决策报告、访谈提纲、对外沟通）。</span><br><span><i>理由</i>确保模型不会偏离业务流程、跳过必要环节，比在对话里不断提醒引导更稳定。</span></div></div>
 <div data-k="s4b"><b>评测先于设计</b><div><span class="pb"><i>问题</i>通常做完才补评测，发现效果不稳，只能回头调提示词。</span><br><span><i>判断</i>R2 / R3 先定结果标准、评测集和硬规则，再设计；用多次运行的稳定性（pass^k）和置信区间验收。</span><br><span><i>理由</i>验收标准先于方案，产品才有判断对错的依据。样本少时，通过率只当量级。</span></div></div>
 <div data-k="s4c"><b>产品经验沉淀</b><div><span class="pb"><i>问题</i>项目交付后，业务经验和避坑规则多靠记忆，容易遗忘，也无法被工具感知。</span><br><span><i>判断</i>lessons（项目经验沉淀）只给格式，不预置规则；立项时读，收尾时追加。</span><br><span><i>理由</i>没写下来的经验不会被调用，把踩的坑结构化到本地，后续重复场景里工具可以主动提醒。</span></div></div>
 </div></div>
